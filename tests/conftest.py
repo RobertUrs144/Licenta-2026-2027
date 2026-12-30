@@ -43,7 +43,7 @@ class FakeCamera:
         self.started = False
         self.flushed = self.closed = 0
         self.waits, self.requests = [], []
-        self.camera_properties = {"PixelArraySize": (3280, 2464)}
+        self.camera_properties = {"PixelArrayActiveAreas": [(8, 8, 3280, 2464)]}
 
     def fail(self, step):
         if step in self.fake.errors:
@@ -92,7 +92,7 @@ class FakePicamera2:
         self.models = ["imx219"]
         self.errors = {}
         self.applied_sensor = self.applied_size = None
-        self.crop = (0, 0, 3280, 2464)
+        self.crop = (8, 10, 3280, 2460)
         self.timestamps = []
         self.now_ns = 1_000_000_000
         self.cameras = []

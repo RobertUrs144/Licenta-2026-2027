@@ -124,6 +124,14 @@ def test_request_released_on_failure(picam, opened, step):
     assert picam.cameras[0].closed == 1
 
 
+def test_frame_without_timestamp_is_a_camera_failure(picam, opened, monkeypatch):
+    request = type(picam.cameras[0].wait(picam.cameras[0].capture_request(wait=False), timeout=1))
+    monkeypatch.setattr(request, "get_metadata", lambda self: {})
+    with pytest.raises(CameraLost, match="SensorTimestamp"):
+        opened.read()
+    assert picam.cameras[0].requests[-1].released == 1 and picam.cameras[0].closed == 1
+
+
 def test_loss_is_logged_before_closing(picam, opened, caplog):
     caplog.set_level("INFO")
     picam.errors["wait"] = TimeoutError()
@@ -138,7 +146,7 @@ def test_reopen_resets_state(picam, opened, camera_config):
     opened.read()
     opened.read()
     opened.close()
-    assert opened.pixel_array_size is None
+    assert opened.full_view_size is None
     opened.open()
     assert opened.metadata == {}
     picam.now_ns += 100 * PERIOD_NS

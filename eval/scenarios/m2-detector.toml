@@ -1,0 +1,33 @@
+# M2: how fast YOLOv8n runs on the Pi 5, detector alone (no audio).
+# Values are chosen settings, not measurements. Do not change them within a series.
+
+[matrix]
+runtimes = ["onnx", "ncnn"]
+sizes = [640, 480, 416, 320]
+repetitions = 3
+seed = 2026                 # order of the configurations inside each repetition
+
+[run]
+warmup_s = 10
+duration_s = 60
+threads = 4
+conf = 0.25
+iou = 0.45
+
+[conditions]
+governor = "ondemand"
+cooldown_min_s = 60
+cooldown_max_s = 600
+start_temp_max_c = 65       # check against the trial run before starting a series
+other_cpu_max_percent = 10
+
+[target]
+fps = 15                    # target from docs/evaluare.md, not a result
+window_share = 0.95
+
+# Typed in by hand, because software cannot detect it.
+[setup]
+cooling = "none"
+power_supply = "official 27 W"
+scene = "photo of a person shown full screen on a laptop or tablet, constant lighting"
+# ambient_c = 21.0          # room temperature; left out because there is no thermometer

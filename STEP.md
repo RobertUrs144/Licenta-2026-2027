@@ -1,25 +1,31 @@
 # STEP
 
 ## Doing
-M1, camera capture: code and tests written, waiting for my run on the real camera
+M2, detector benchmark: code, tests and model check done; the measurements wait for my runs on the Pi
 
 ## Done last
-Debian 13 compatibility check; platform and capture ADRs accepted
+M1 camera capture (30 s run passed); M2 models converted and checked against the original model
 
 ## Next
-M2 detector benchmark; the rest of M1 when the parts are connected
+M2 trial, series and analysis, then I choose the runtime and input size; the rest of M1 when the parts are connected
 
 ## Blockers
-- Advisor's opinion on O6, O1 without UPS and sensor, and the O5 transport change
+- Advisor's opinion on O6, O1 without UPS, sensor and active cooling, and the O5 transport change
 
 ## Run on the Pi (my steps)
 - [x] `sudo apt install -y nodejs` (v20.19.2)
 
 - [x] M1 camera check: detection and Picamera2 capture passed
-- [ ] `venv/bin/python src/edge/main.py --verify-hardware; echo "exit=$?"`
-- [ ] `timeout -s TERM 30 venv/bin/python src/edge/main.py; echo "exit=$?"` (124 expected, with "camera closed" in the log)
+- [ ] `venv/bin/python src/edge/main.py --verify-hardware; echo "exit=$?"` (first run 2026-12-30: camera, mode, frames and reopening passed; the field-of-view check failed because of a wrong property name in the check)
+- [x] `timeout -s TERM 30 venv/bin/python src/edge/main.py; echo "exit=$?"` (124 expected, with "camera closed" in the log)
+- [ ] M2, after the commit. First fix the scene, reboot, then close the browser and Claude Code:
+  - [ ] `venv/bin/python eval/scripts/bench_detector.py eval/scenarios/m2-detector.toml --trial` (stores nothing; tell Claude the output, to check the 65 C start limit)
+  - [ ] `venv/bin/python eval/scripts/bench_detector.py eval/scenarios/m2-detector.toml --series m2-a` (repeat the same command if it stops)
+  - [ ] `venv/bin/python eval/scripts/analyze_detector.py --series m2-a`
 
 ## Open questions
+- Without a cooler: can O1 still require no throttling?
+- No room thermometer: evaluare.md requires ambient conditions for every run
 - Which software echo cancellation for INMP441 + MAX98357A, and at what CPU cost?
 - O6 (pan-tilt): what is the metric and the target?
 - Auto-tracking: how does detection behave while the camera moves (frame differencing breaks), and does the CPU budget allow it?
@@ -49,6 +55,13 @@ Answers I gave in the setup session. They become binding ADRs only after I appro
 | Camera mode | Sensor at 1640x1232 (full view), scaled down for the detector |
 | Camera loss | Exit with an error; a service restarts the program later. Revisit when voice shares the process |
 | Updates | No package upgrades within a series of compared runs |
+| Cooling | None: no heatsink, fan or Active Cooler. O1 (no throttling) and the hardware list are affected |
+| Throttled runs | Valid and clearly marked; only undervoltage makes a run invalid |
+| Power supply | Official 27 W |
+| M2 input shape | Rectangular (4:3 plus padding), matching the 640x480 frames |
+| M2 scene | Photo of a person, full screen on a laptop or tablet (no sleep, fixed brightness), constant lighting |
+| M2 benchmark | Pretrained YOLOv8n detector, FP32, ONNX Runtime and NCNN, inputs 640/480/416/320, 3 runs of 60 s each; FP16/INT8 in M3 |
+| Model conversion | On the Pi, in an environment separate from the edge venv |
 | Audio parts | INMP441 microphone + MAX98357A amplifier (I2S) |
 | SHT4x sensor | Cancelled: not relevant to this project (O1 and Scenario D are affected) |
 | UPS HAT | Not bought; the comparison moves to future work |
@@ -64,3 +77,6 @@ These replace the Firebase, UPS and pan-tilt parts of `plan-claude-code-thesis-e
 - 2026-12-30: M1 started with only the camera connected; sensor cancelled; software compatibility check passed
 - 2026-12-30: camera check passed. At 640x480 libcamera selects a cropped sensor mode (1280x960 of 3280x2464); the 1640x1232 mode has the full field of view
 - 2026-12-30: M1 capture design approved; code and tests written with a simulated camera; pin plan saved as unverified
+- 2026-12-30: M2 benchmark design approved; decided to work without a cooler
+- 2026-12-30: 30 s camera run passed. Models converted; during conversion the Pi reported its soft temperature limit (get_throttled 0x80000)
+- 2026-12-30: M2 benchmark, analysis scripts and tests written and reviewed; scene changed from a printed photo to a photo on a screen

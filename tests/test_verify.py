@@ -88,7 +88,7 @@ class ScriptedSource:
         self.config, self.image = config, image
         self.fail_on_open, self.read_error = fail_on_open, read_error
         self.metadata = {"ScalerCrop": (0, 0, 3280, 2464)}
-        self.pixel_array_size = (3280, 2464)
+        self.full_view_size = (3280, 2464)
         self.opens = self.reads = 0
 
     def open(self):

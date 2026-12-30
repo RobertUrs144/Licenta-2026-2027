@@ -25,12 +25,16 @@ Work units for Claude Code. The official calendar stays in `docs/plan-bilunar.md
 - [x] requirements.txt with exact versions, project venv
 - [x] ADRs accepted: platform, capture pipeline
 - [x] Capture code and `--verify-hardware`, tested without a camera (101 tests)
-- [ ] Capture and `--verify-hardware` run on the real camera (my step)
+- [x] Capture run on the real camera: 30 s, no skipped frames, clean stop
+- [ ] `--verify-hardware`: field-of-view check fixed for libcamera 0.8, waiting for my rerun
 - [ ] Pin plan checked against the pinout and the modules (`hardware/pin-plan.md`, unverified)
 - [ ] Buttons, buzzer, LED (not connected yet)
 - [ ] Microphone INMP441 and amplifier MAX98357A (not connected yet)
 - [ ] Pan-tilt: servo driver, movement limits, separate 5 V supply (PCA9685 not connected yet)
 ## M2 Early detector benchmark (O2), interval 03
+- [x] Benchmark design approved; detector code for both runtimes
+- [x] Models converted to ONNX and NCNN; correctness check against the original model passed
+- [x] Benchmark and analysis scripts with tests
 - [ ] Measure FPS on the Pi; I decide on the 15 FPS target afterwards
 ## M3 Detection logic and evaluation on UR Fall (O2), intervals 04-05
 - [ ] Event-level metrics, 50 local scenarios, FP32/FP16/INT8
@@ -51,11 +55,12 @@ Work units for Claude Code. The official calendar stays in `docs/plan-bilunar.md
 If time runs short, cut the FP16/INT8 comparison first.
 
 ## Docs edits awaiting approval (nothing in docs/ has been changed)
-- [ ] proiect.md: Firebase to self-hosted backend; UPS out of the hardware list and O1; pan-tilt no longer optional; add O6; OS release after the M1 check; SHT4x sensor removed (context, O1, hardware list, scope); audio is INMP441 + MAX98357A instead of the USB speakerphone
+- [ ] proiect.md: Firebase to self-hosted backend; UPS out of the hardware list and O1; pan-tilt no longer optional; add O6; OS release after the M1 check; SHT4x sensor removed (context, O1, hardware list, scope); audio is INMP441 + MAX98357A instead of the USB speakerphone; no Active Cooler (hardware list, O1, power budget)
 - [ ] evaluare.md: third transport to HTTP file transfer; Scenario C and O1 criteria without UPS; battery runtime; add a metric for O6; remove Sensor Reliability and Scenario D, and the sensor tasks in O2 and Scenario B
 - [ ] literatura.md: contribution 4 (UPS comparison); transport names in contribution 3 and Paper 10; UPS wording in Paper 09; Paper 08 (microclimate sensors) no longer supports a component
-- [ ] README.md: SHT4x mentions; OS release after the M1 check
-- [ ] Ask the advisor about O6, O1 without UPS and sensor, and the O5 transport change before editing
+- [ ] evaluare.md: O1 pass criterion and Scenario B without active cooling; ambient temperature without a thermometer
+- [ ] README.md: SHT4x and Active Cooler mentions; OS release after the M1 check
+- [ ] Ask the advisor about O6, O1 without UPS, sensor and active cooling, and the O5 transport change before editing
 
 ## Maintenance
 - [ ] Verify Paper 10 (Sacchetto): the latency figures are unverified

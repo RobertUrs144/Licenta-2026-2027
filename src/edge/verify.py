@@ -66,7 +66,7 @@ def check_frames(source: CameraSource) -> Iterator[Result]:
         previous = frame.t_sensor_ns
     yield ("FAIL" if problems else "PASS"), "; ".join(sorted(problems)) or f"{FRAMES} frames, {shape} uint8"
 
-    crop, full = source.metadata.get("ScalerCrop"), source.pixel_array_size
+    crop, full = source.metadata.get("ScalerCrop"), source.full_view_size
     if not crop or not full:
         yield "FAIL", "the camera does not report its field of view"
         return

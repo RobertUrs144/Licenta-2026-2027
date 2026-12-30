@@ -29,8 +29,10 @@ class CameraSource:
         self._last_sensor_ns: int | None = None
 
     @property
-    def pixel_array_size(self) -> tuple[int, int] | None:
-        return self._cam.camera_properties.get("PixelArraySize") if self._cam else None
+    def full_view_size(self) -> tuple[int, int] | None:
+        """Size of the sensor area that can produce an image."""
+        areas = self._cam.camera_properties.get("PixelArrayActiveAreas") if self._cam else None
+        return areas[0][2:] if areas else None
 
     def open(self) -> None:
         self.metadata = {}
@@ -87,6 +89,7 @@ class CameraSource:
             try:
                 image = request.make_array("main")  # already a copy
                 metadata = request.get_metadata()
+                sensor_ns = metadata["SensorTimestamp"]
             finally:
                 request.release()
         except TimeoutError:
@@ -97,11 +100,10 @@ class CameraSource:
             self._shut_down(cancel_jobs=True)
             raise CameraLost(message) from None
         except Exception as e:
-            log.error("reading the camera failed: %s", e)
+            log.error("reading the camera failed: %r", e)
             self._shut_down(cancel_jobs=True)
-            raise CameraLost(f"reading the camera failed: {e}") from e
+            raise CameraLost(f"reading the camera failed: {e!r}") from e
 
-        sensor_ns = metadata["SensorTimestamp"]
         skipped = 0
         if not first:
             skipped = max(0, round((sensor_ns - self._last_sensor_ns) / self._period_ns) - 1)

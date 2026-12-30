@@ -3,7 +3,7 @@
 | File | Question | Status |
 |---|---|---|
 | [platform-raspberry-pi-os.md](platform-raspberry-pi-os.md) | Which OS release and Python version are pinned for all experiments? | Accepted |
-| detector-yolov8n-onnx-ncnn.md | Which runtime, input size and precision, and is motion gating used? | Open, fallback preference in STEP.md |
+| [detector-yolov8n-onnx-ncnn.md](detector-yolov8n-onnx-ncnn.md) | Which runtime, input size and precision, and is motion gating used? | Open; benchmark method approved |
 | [capture-inference-pipeline.md](capture-inference-pipeline.md) | How do frames flow from camera to decision, and where is FPS measured? | Accepted |
 | pan-tilt-control-and-tracking.md | How do manual control and auto-tracking work, and what does detection do while the camera moves? | Open, scope answered |
 | power-and-power-measurement.md | How is power supplied and measured? | Open |
