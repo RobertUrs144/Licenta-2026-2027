@@ -210,6 +210,27 @@ const operands = (args) => {
   return [...args.slice(0, end).filter((a) => !a.startsWith('-')), ...args.slice(end + 1)];
 };
 
+// The files sed edits: its operands without the script, which is either the value
+// of -e/-f or, if neither is given, the first operand. In "-ie" the e is a suffix of -i.
+function sedFiles(args) {
+  const rest = [];
+  let scriptGiven = false;
+  for (let i = 0; i < args.length; i++) {
+    if (args[i] === '--') {
+      rest.push(...args.slice(i));
+      break;
+    }
+    if (/^(-[nrEsuz]*[ef]|--expression|--file)$/.test(args[i])) {
+      scriptGiven = true;
+      i++; // skip its value
+    } else {
+      if (/^(-[nrEsuz]*[ef].|--(expression|file)=)/.test(args[i])) scriptGiven = true;
+      rest.push(args[i]);
+    }
+  }
+  return operands(rest).slice(scriptGiven ? 0 : 1);
+}
+
 function gitSplit(args) {
   let i = 0;
   let dir = null;
@@ -321,8 +342,7 @@ function checkShell(command, role, startCwd, original = command) {
       args.filter((a) => a.startsWith('of=')).forEach((a) => write(a.slice(3), 'create'));
     } else if (name === 'sed') {
       if (args.some((a) => /^(-[a-zA-Z]*i|--in-place)/.test(a))) {
-        const scriptGiven = args.some((a) => /^(-e|-f|--expression|--file)/.test(a));
-        files.slice(scriptGiven ? 0 : 1).forEach((f) => write(f, 'change'));
+        sedFiles(args).forEach((f) => write(f, 'change'));
       }
     } else if (['cp', 'mv', 'install', 'ln', 'rsync'].includes(name)) {
       const t = args.findIndex((a) => a === '-t' || a === '--target-directory');

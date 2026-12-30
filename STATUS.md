@@ -22,8 +22,11 @@ Work units for Claude Code. The official calendar stays in `docs/plan-bilunar.md
 ## M1 Edge: capture and infrastructure (O1), intervals 02-03
 - [x] Debian 13 / Python 3.13 software check: aiortc 1.18.1 (local Opus loopback), onnxruntime 1.32.0, ncnn 1.0.20261020 (minimal models), OpenCV 4.10.0, picamera2 0.3.39 (import)
 - [x] Debian 13 camera check: IMX219 detected, 100 frames captured through Picamera2 (run by me)
-- [ ] requirements.txt (README refers to it, it does not exist yet)
-- [ ] Capture (camera connected)
+- [x] requirements.txt with exact versions, project venv
+- [x] ADRs accepted: platform, capture pipeline
+- [x] Capture code and `--verify-hardware`, tested without a camera (101 tests)
+- [ ] Capture and `--verify-hardware` run on the real camera (my step)
+- [ ] Pin plan checked against the pinout and the modules (`hardware/pin-plan.md`, unverified)
 - [ ] Buttons, buzzer, LED (not connected yet)
 - [ ] Microphone INMP441 and amplifier MAX98357A (not connected yet)
 - [ ] Pan-tilt: servo driver, movement limits, separate 5 V supply (PCA9685 not connected yet)
@@ -48,7 +51,7 @@ Work units for Claude Code. The official calendar stays in `docs/plan-bilunar.md
 If time runs short, cut the FP16/INT8 comparison first.
 
 ## Docs edits awaiting approval (nothing in docs/ has been changed)
-- [ ] proiect.md: Firebase to self-hosted backend; UPS out of the hardware list and O1; pan-tilt no longer optional; add O6; OS release after the M1 check; SHT4x sensor removed (context, O1, hardware list, scope)
+- [ ] proiect.md: Firebase to self-hosted backend; UPS out of the hardware list and O1; pan-tilt no longer optional; add O6; OS release after the M1 check; SHT4x sensor removed (context, O1, hardware list, scope); audio is INMP441 + MAX98357A instead of the USB speakerphone
 - [ ] evaluare.md: third transport to HTTP file transfer; Scenario C and O1 criteria without UPS; battery runtime; add a metric for O6; remove Sensor Reliability and Scenario D, and the sensor tasks in O2 and Scenario B
 - [ ] literatura.md: contribution 4 (UPS comparison); transport names in contribution 3 and Paper 10; UPS wording in Paper 09; Paper 08 (microclimate sensors) no longer supports a component
 - [ ] README.md: SHT4x mentions; OS release after the M1 check
@@ -57,6 +60,7 @@ If time runs short, cut the FP16/INT8 comparison first.
 ## Maintenance
 - [ ] Verify Paper 10 (Sacchetto): the latency figures are unverified
 - [ ] Fill in Paper 02 (authors, DOI, datasets) from the MDPI page
+- [x] protect-paths.mjs: `sed -e` patterns are no longer mistaken for file paths
 - [ ] README.md is UTF-16, so git shows its changes as binary: convert to UTF-8?
 
 ## Optional / Future

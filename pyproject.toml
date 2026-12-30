@@ -1,0 +1,11 @@
+[tool.pytest.ini_options]
+pythonpath = ["src/edge"]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py313"
+src = ["src/edge"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]

@@ -1,22 +1,23 @@
 # STEP
 
 ## Doing
-M1, first task: compatibility check on Debian 13 (software and camera parts passed); design questions next
+M1, camera capture: code and tests written, waiting for my run on the real camera
 
 ## Done last
-M0 files, agents and hook; hook tested with sample cases and live
+Debian 13 compatibility check; platform and capture ADRs accepted
 
 ## Next
-Questions, design and ADRs for M1
+M2 detector benchmark; the rest of M1 when the parts are connected
 
 ## Blockers
-- (resolved) OS release: Debian 13 with Python 3.13.5 is pinned; ADR and docs edits await approval
 - Advisor's opinion on O6, O1 without UPS and sensor, and the O5 transport change
 
 ## Run on the Pi (my steps)
 - [x] `sudo apt install -y nodejs` (v20.19.2)
 
 - [x] M1 camera check: detection and Picamera2 capture passed
+- [ ] `venv/bin/python src/edge/main.py --verify-hardware; echo "exit=$?"`
+- [ ] `timeout -s TERM 30 venv/bin/python src/edge/main.py; echo "exit=$?"` (124 expected, with "camera closed" in the log)
 
 ## Open questions
 - Which software echo cancellation for INMP441 + MAX98357A, and at what CPU cost?
@@ -46,6 +47,8 @@ Answers I gave in the setup session. They become binding ADRs only after I appro
 | Pan-tilt | In scope: manual control and auto-tracking, objective O6 |
 | Pi OS | Debian 13, Python 3.13.5, pinned for all experiments |
 | Camera mode | Sensor at 1640x1232 (full view), scaled down for the detector |
+| Camera loss | Exit with an error; a service restarts the program later. Revisit when voice shares the process |
+| Updates | No package upgrades within a series of compared runs |
 | Audio parts | INMP441 microphone + MAX98357A amplifier (I2S) |
 | SHT4x sensor | Cancelled: not relevant to this project (O1 and Scenario D are affected) |
 | UPS HAT | Not bought; the comparison moves to future work |
@@ -60,3 +63,4 @@ These replace the Firebase, UPS and pan-tilt parts of `plan-claude-code-thesis-e
 - 2026-12-30: hook tested and wired in; one gap found (inline code after a heredoc) and fixed
 - 2026-12-30: M1 started with only the camera connected; sensor cancelled; software compatibility check passed
 - 2026-12-30: camera check passed. At 640x480 libcamera selects a cropped sensor mode (1280x960 of 3280x2464); the 1640x1232 mode has the full field of view
+- 2026-12-30: M1 capture design approved; code and tests written with a simulated camera; pin plan saved as unverified

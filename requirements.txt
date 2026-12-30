@@ -1,0 +1,22 @@
+# Edge dependencies (Debian 13, Python 3.13). Picamera2, libcamera and numpy come
+# from apt; numpy is listed only so that pip keeps the apt version.
+numpy==2.2.4
+aiortc==1.18.1
+onnxruntime==1.32.0
+ncnn==1.0.20261020
+opencv-python-headless==4.10.0.84
+
+# Installed indirectly by the packages above, pinned so that runs stay comparable.
+aioice==0.15.1
+cffi==2.1.1
+cryptography==51.0.1
+dnspython==2.9.2
+flatbuffers==26.12.11
+google-crc32c==1.9.1
+ifaddr==0.2.0
+portalocker==4.5.0
+protobuf==7.37.1
+pycparser==3.12
+pyee==16.1.2
+pylibsrtp==1.2.0
+pyOpenSSL==26.5.1
