@@ -20,10 +20,13 @@ Work units for Claude Code. The official calendar stays in `docs/plan-bilunar.md
 - [x] M0 commit (approved 2026-12-30)
 
 ## M1 Edge: capture and infrastructure (O1), intervals 02-03
-- [ ] Check Picamera2, aiortc and the inference runtime on Debian 13 / Python 3.13
+- [x] Debian 13 / Python 3.13 software check: aiortc 1.18.1 (local Opus loopback), onnxruntime 1.32.0, ncnn 1.0.20261020 (minimal models), OpenCV 4.10.0, picamera2 0.3.39 (import)
+- [x] Debian 13 camera check: IMX219 detected, 100 frames captured through Picamera2 (run by me)
 - [ ] requirements.txt (README refers to it, it does not exist yet)
-- [ ] Capture, SHT4x, buttons, buzzer, LED
-- [ ] Pan-tilt: servo driver, movement limits, separate 5 V supply
+- [ ] Capture (camera connected)
+- [ ] Buttons, buzzer, LED (not connected yet)
+- [ ] Microphone INMP441 and amplifier MAX98357A (not connected yet)
+- [ ] Pan-tilt: servo driver, movement limits, separate 5 V supply (PCA9685 not connected yet)
 ## M2 Early detector benchmark (O2), interval 03
 - [ ] Measure FPS on the Pi; I decide on the 15 FPS target afterwards
 ## M3 Detection logic and evaluation on UR Fall (O2), intervals 04-05
@@ -45,10 +48,11 @@ Work units for Claude Code. The official calendar stays in `docs/plan-bilunar.md
 If time runs short, cut the FP16/INT8 comparison first.
 
 ## Docs edits awaiting approval (nothing in docs/ has been changed)
-- [ ] proiect.md: Firebase to self-hosted backend; UPS out of the hardware list and O1; pan-tilt no longer optional; add O6; OS release after the M1 check
-- [ ] evaluare.md: third transport to HTTP file transfer; Scenario C and O1 criteria without UPS; battery runtime; add a metric for O6
-- [ ] literatura.md: contribution 4 (UPS comparison); transport names in contribution 3 and Paper 10; UPS wording in Paper 09
-- [ ] Ask the advisor about O6, O1 without UPS and the O5 transport change before editing
+- [ ] proiect.md: Firebase to self-hosted backend; UPS out of the hardware list and O1; pan-tilt no longer optional; add O6; OS release after the M1 check; SHT4x sensor removed (context, O1, hardware list, scope)
+- [ ] evaluare.md: third transport to HTTP file transfer; Scenario C and O1 criteria without UPS; battery runtime; add a metric for O6; remove Sensor Reliability and Scenario D, and the sensor tasks in O2 and Scenario B
+- [ ] literatura.md: contribution 4 (UPS comparison); transport names in contribution 3 and Paper 10; UPS wording in Paper 09; Paper 08 (microclimate sensors) no longer supports a component
+- [ ] README.md: SHT4x mentions; OS release after the M1 check
+- [ ] Ask the advisor about O6, O1 without UPS and sensor, and the O5 transport change before editing
 
 ## Maintenance
 - [ ] Verify Paper 10 (Sacchetto): the latency figures are unverified
