@@ -1,0 +1,37 @@
+# Secrets
+.env*
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*service-account*.json
+*serviceAccount*.json
+*firebase-adminsdk*.json
+google-services.json
+GoogleService-Info.plist
+credentials*.json
+
+# Claude Code, per-machine settings
+.claude/settings.local.json
+
+# Python
+venv/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Client
+node_modules/
+.expo/
+
+# Recordings of people and large raw media (run records stay in git)
+recordings/
+results/raw/**/*.wav
+results/raw/**/*.mp4
+results/raw/**/*.h264
+results/raw/**/*.mkv
+results/raw/**/*.avi
