@@ -156,3 +156,47 @@ def test_missing_part_section(tmp_path, name):
     assert count == 1
     with pytest.raises(ConfigError, match=rf"section \[{name}\] is missing"):
         load_text(tmp_path, text)
+
+
+def test_shipped_config_has_detection_disabled():
+    config = load_config(SHIPPED_CONFIG)
+    assert config.detection.enabled is False
+    assert (config.detection.runtime, config.detection.size) == ("ncnn", 320)
+
+
+@pytest.mark.parametrize(
+    "section, key, value, message",
+    [
+        ("detection", "runtime", '"tflite"', "runtime must be"),
+        ("detection", "runtime", '"NCNN"', "runtime must be"),
+        ("detection", "size", "300", "size one of"),
+        ("detection", "size", "320.0", "type int"),
+        ("detection", "threads", "0", "positive"),
+        ("detection", "enabled", "1", "type bool"),
+        ("fall", "down_ratio", "0.0", "positive"),
+        ("fall", "drop_fraction", "-0.4", "positive"),
+        ("fall", "drop_s", "nan", "positive"),
+        ("fall", "stay_s", "inf", "positive"),
+        ("fall", "settle_s", '"1"', "type float"),
+        ("fall", "lost_counts", "1", "type bool"),
+    ],
+)
+def test_bad_detection_or_fall_value(tmp_path, section, key, value, message):
+    with pytest.raises(ConfigError, match=message):
+        load_text(tmp_path, with_part(section, key, value))
+
+
+@pytest.mark.parametrize("key", ["conf", "iou"])
+def test_score_or_overlap_above_one_is_refused(tmp_path, key):
+    """No score exceeds 1, so conf = 5 would silently detect nobody and never alarm."""
+    section = "fall" if key == "conf" else "detection"
+    with pytest.raises(ConfigError):
+        load_text(tmp_path, with_part(section, key, "5.0"))
+
+
+@pytest.mark.parametrize("name", ["detection", "fall"])
+def test_missing_detection_section(tmp_path, name):
+    text, count = re.subn(rf"(?ms)^\[{name}\].*?(?=^\[|\Z)", "", SHIPPED)
+    assert count == 1
+    with pytest.raises(ConfigError, match=rf"section \[{name}\] is missing"):
+        load_text(tmp_path, text)

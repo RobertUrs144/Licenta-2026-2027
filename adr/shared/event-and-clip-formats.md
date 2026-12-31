@@ -11,7 +11,7 @@ What does a fall event contain, and how is its clip made?
 ## Options
 | Option | For | Against |
 |---|---|---|
-| Raw frames in memory, encoded after a fall | No constant computing cost; simple | About 184 MB of memory |
+| Raw frames in memory, encoded after a fall | No constant computing cost; simple | About 276 MB of memory |
 | JPEG frames in memory | Less memory | Constant computing cost; quality loss |
 | Continuous H.264 | Least memory | Constant software encoding beside the detector |
 
@@ -25,7 +25,7 @@ Raw frames in memory at 10 per second, then an H.264 MP4 through PyAV.
 - Frames reach the disk only after an alarm. A clip that fails never stops detection and never delays the alarm.
 
 ## Evidence
-- Buffer: 200 frames x 640 x 480 x 3 bytes = 184 MB (calculated).
+- Buffer: 30 s x 10 frames x 640 x 480 x 3 bytes = 276 MB (calculated). The clip needs 20 s; the rest covers alarms that come up to 20 s after the drop. A later alarm gets a shorter clip. (Approved by user, 2027-01-01)
 - Clip size, encoding time and effect on FPS: to be measured.
 
 ## Consequences

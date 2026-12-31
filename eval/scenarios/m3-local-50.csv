@@ -1,0 +1,51 @@
+number,kind,action,direction
+1,fall,fall forward,across the view
+2,fall,fall forward,across the view
+3,fall,fall forward,across the view
+4,fall,fall forward,towards the camera
+5,fall,fall forward,towards the camera
+6,fall,fall forward,away from the camera
+7,fall,fall backward,across the view
+8,fall,fall backward,across the view
+9,fall,fall backward,across the view
+10,fall,fall backward,towards the camera
+11,fall,fall backward,away from the camera
+12,fall,fall backward,away from the camera
+13,fall,fall sideways to the left,across the view
+14,fall,fall sideways to the left,across the view
+15,fall,fall sideways to the left,towards the camera
+16,fall,fall sideways to the left,away from the camera
+17,fall,fall sideways to the right,across the view
+18,fall,fall sideways to the right,towards the camera
+19,fall,fall sideways to the right,away from the camera
+20,fall,fall from a chair,across the view
+21,fall,fall from a chair,across the view
+22,fall,fall from a chair,across the view
+23,fall,fall from a chair,towards the camera
+24,fall,fall from a chair,towards the camera
+25,fall,fall from a chair,away from the camera
+26,everyday,sit down quickly on a chair,across the view
+27,everyday,sit down quickly on a chair,across the view
+28,everyday,sit down quickly on a chair,across the view
+29,everyday,sit down quickly on a chair,towards the camera
+30,everyday,sit down quickly on a chair,away from the camera
+31,everyday,sit down quickly on a sofa,across the view
+32,everyday,sit down quickly on a sofa,towards the camera
+33,everyday,sit down quickly on a sofa,away from the camera
+34,everyday,bend down and pick something up,across the view
+35,everyday,bend down and pick something up,across the view
+36,everyday,bend down and pick something up,across the view
+37,everyday,bend down and pick something up,towards the camera
+38,everyday,bend down and pick something up,away from the camera
+39,everyday,lie down slowly on a sofa or bed,across the view
+40,everyday,lie down slowly on a sofa or bed,across the view
+41,everyday,lie down slowly on a sofa or bed,towards the camera
+42,everyday,lie down slowly on a sofa or bed,away from the camera
+43,everyday,lie down slowly on the floor,across the view
+44,everyday,lie down slowly on the floor,towards the camera
+45,everyday,lie down slowly on the floor,away from the camera
+46,everyday,"kneel or crouch, then get up",across the view
+47,everyday,"kneel or crouch, then get up",towards the camera
+48,everyday,"kneel or crouch, then get up",away from the camera
+49,everyday,"walk, leave the view and come back",across the view
+50,everyday,"walk, leave the view and come back",across the view

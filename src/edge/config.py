@@ -4,6 +4,9 @@ import tomllib
 from dataclasses import dataclass, fields
 from pathlib import Path
 
+from vision.detector import INPUT_SIZES
+from vision.fall import FallParams
+
 # Chosen limits for servo pulses, not datasheet values. config.toml can only narrow them.
 SERVO_MIN_US, SERVO_MAX_US = 1000, 2000
 # GPIO 0-3: HAT ID and I2C. 16: amplifier on/off, 18-21: I2S audio.
@@ -71,6 +74,17 @@ class PanTiltConfig:
 
 
 @dataclass(frozen=True, slots=True)
+class DetectionConfig:
+    enabled: bool
+    models: str
+    runtime: str
+    size: int
+    threads: int
+    iou: float
+    events: str
+
+
+@dataclass(frozen=True, slots=True)
 class Config:
     camera: CameraConfig
     log: LogConfig
@@ -79,6 +93,8 @@ class Config:
     led: LedConfig
     audio: AudioConfig
     pan_tilt: PanTiltConfig
+    detection: DetectionConfig
+    fall: FallParams
 
 
 def _section(cls, name: str, data: dict):
@@ -132,4 +148,8 @@ def load_config(path: Path) -> Config:
     if config.log.level not in LOG_LEVELS:
         raise ConfigError(f"log.level must be one of {', '.join(LOG_LEVELS)}")
     _check_parts(config)
+    if config.detection.iou > 1 or config.fall.conf > 1:
+        raise ConfigError("detection.iou and fall.conf must not be above 1")
+    if config.detection.runtime not in ("onnx", "ncnn") or config.detection.size not in INPUT_SIZES:
+        raise ConfigError(f"detection: runtime must be onnx or ncnn, size one of {list(INPUT_SIZES)}")
     return config

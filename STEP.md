@@ -108,3 +108,4 @@ These replace the Firebase, UPS and pan-tilt parts of `plan-claude-code-thesis-e
 - 2027-01-01: M2 series `m2-a` complete and analysed; NCNN at 320x256 approved as the working choice
 - 2027-01-01: M3 started; eight questions answered. UR Fall page checked: CC BY-NC-SA 4.0, about 4.5 GB of front-camera colour images, labels for the front camera only
 - 2027-01-01: informal check on three UR Fall sequences: the detector often misses people lying down. M3 design approved with the rule "not seen upright again for 2 s after a quick drop"
+- 2027-01-01: event clips and the scenario recorder written and reviewed; clip buffer of 276 MB approved

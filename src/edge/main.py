@@ -1,6 +1,7 @@
-"""Edge program. For now it reads camera frames and opens the enabled parts; detection comes in M3.
+"""Edge program: reads camera frames, detects falls and stores them as events with a clip.
 
-Exit codes: 0 normal stop, 1 hardware check failed, 2 bad configuration, 3 camera problem.
+Exit codes: 0 normal stop, 1 hardware check failed, 2 bad configuration or model,
+3 camera problem, 4 unexpected error, for example in the detector.
 """
 
 import argparse
@@ -9,21 +10,57 @@ import signal
 import sys
 import threading
 import time
+from collections.abc import Callable
 from pathlib import Path
 
-from config import ConfigError, load_config
+import cv2
+
+from config import Config, ConfigError, load_config
+from events import EventRecorder
 from parts import Parts
 from verify import verify_hardware
 from vision.camera import CameraSource
-from vision.frames import EXIT_CAMERA, CameraError, FrameSource
+from vision.detector import BACKENDS, INPUT_SIZES, Detector, model_folder
+from vision.fall import FallRule
+from vision.frames import EXIT_CAMERA, CameraError, Frame, FrameSource
 
 log = logging.getLogger("edge")
 
-EXIT_OK, EXIT_CHECK_FAILED, EXIT_CONFIG = 0, 1, 2
+EXIT_OK, EXIT_CHECK_FAILED, EXIT_CONFIG, EXIT_UNEXPECTED = 0, 1, 2, 4
+ROOT = Path(__file__).resolve().parents[2]
 
 
-def run(source: FrameSource, stop: threading.Event, summary_interval_s: float) -> int:
-    """Reads frames until stop is set. Always closes the source."""
+class FallWatch:
+    """Detector, fall rule and event recorder for the frame loop."""
+
+    def __init__(self, config: Config):
+        cv2.setNumThreads(1)  # as in the M2 benchmark; the detector has its own threads
+        d = config.detection
+        folder = model_folder(ROOT / d.models, d.runtime, d.size)
+        backend = BACKENDS[d.runtime](folder, d.threads)
+        self._detector = Detector(backend, INPUT_SIZES[d.size], config.fall.conf, d.iou)
+        self._rule = FallRule(config.fall)
+        self._recorder = EventRecorder(ROOT / d.events)
+
+    def process(self, frame: Frame) -> None:
+        people = self._detector.detect(frame.image)
+        self._recorder.add(frame)
+        if fall := self._rule.update(frame.t_sensor_ns / 1e9, people):
+            # The answer to a fall (voice question, buzzer, caregiver) comes in M5.
+            log.warning("FALL detected")  # before anything is written, because the disk may be slow
+            log.info("stored as event %s", self._recorder.fall(fall))
+
+    def close(self) -> None:
+        self._recorder.close()
+
+
+def run(
+    source: FrameSource,
+    stop: threading.Event,
+    summary_interval_s: float,
+    process: Callable[[Frame], None] | None = None,
+) -> int:
+    """Reads and processes frames until stop is set. Always closes the source."""
     try:
         source.open()
         log.info("camera started")
@@ -31,13 +68,16 @@ def run(source: FrameSource, stop: threading.Event, summary_interval_s: float) -
         frames = skipped = 0
         while not stop.is_set():
             frame = source.read()
+            if process:
+                process(frame)
             frames += 1
             skipped += frame.skipped
             elapsed = time.monotonic() - started
             if elapsed >= summary_interval_s:
                 age_ms = (frame.t_received_ns - frame.t_sensor_ns) / 1e6
-                # A read rate, not FPS: no detector runs yet.
-                log.info("read rate %.1f/s, skipped %d, frame age %.0f ms", frames / elapsed, skipped, age_ms)
+                # An average for the log. The FPS of the thesis is counted per 1 s window by eval/scripts.
+                name = "mean FPS" if process else "read rate per s"
+                log.info("%s %.1f, skipped %d, frame age %.0f ms", name, frames / elapsed, skipped, age_ms)
                 started = time.monotonic()
                 frames = skipped = 0
         log.info("stop requested")
@@ -68,12 +108,24 @@ def main(argv: list[str] | None = None) -> int:
     # SIGHUP: the terminal was closed.
     for sig in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
         signal.signal(sig, lambda *_: stop.set())
-    parts = Parts(config)
+    parts, watch = Parts(config), None
     try:
         parts.open()
-        return run(CameraSource(config.camera), stop, config.log.summary_interval_s)
+        if config.detection.enabled:
+            try:
+                watch = FallWatch(config)
+            except (OSError, RuntimeError, ValueError) as e:
+                log.error("the detector cannot start: %s", e)
+                return EXIT_CONFIG
+        process = watch.process if watch else None
+        return run(CameraSource(config.camera), stop, config.log.summary_interval_s, process)
+    except Exception:
+        log.exception("unexpected error")
+        return EXIT_UNEXPECTED
     finally:
-        parts.close()
+        parts.close()  # first: the LED must not show green while a last clip is being written
+        if watch:
+            watch.close()
 
 
 if __name__ == "__main__":

@@ -60,7 +60,9 @@ Build
 - [x] Fall rule (fallen / not fallen), with tests
 - [x] Scripts: dataset download, boxes per image size, tuning with 5 folds, comparison of the sizes
 - [ ] Motion gating or frame skipping, only if M2 shows that it is needed
-- [ ] Event clip saved on the device when a fall is detected
+- [x] Event clip saved on the device when a fall is detected (tested without the camera; detection stays off until the limits are tuned)
+- [x] Recorder for the 50 local scenarios (`record_scenario.py`), tested without the camera
+- [ ] On the Pi: effect of writing a clip on the FPS
 - [ ] After the servos arrive: pan-tilt auto-tracking; detection behaviour defined while the camera moves
 Measure
 - [ ] UR Fall: frame-level precision, recall and F1; event-level sensitivity and specificity

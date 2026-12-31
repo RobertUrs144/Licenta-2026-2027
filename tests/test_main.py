@@ -1,12 +1,17 @@
+import dataclasses
 import itertools
 import logging
 import signal
 import threading
+import types
 
+import numpy as np
 import pytest
 from conftest import PART_NAMES, SHIPPED_CONFIG, FakeSource, parts_config
 
 import main
+from config import load_config
+from vision.detector import Detection
 from vision.frames import CameraError, CameraLost
 
 
@@ -62,10 +67,10 @@ def test_summary_counts_and_resets(monkeypatch, stop, caplog):
     source = FakeSource([1, 2, 0, lambda: stop.set() or 5])
     with caplog.at_level(logging.INFO, logger="edge"):
         main.run(source, stop, 2.0)
-    lines = [m for m in caplog.messages if m.startswith("read rate")]
+    lines = [m for m in caplog.messages if m.startswith("read rate per s")]
     assert lines == [
-        "read rate 1.0/s, skipped 3, frame age 5 ms",
-        "read rate 1.0/s, skipped 5, frame age 5 ms",
+        "read rate per s 1.0, skipped 3, frame age 5 ms",
+        "read rate per s 1.0, skipped 5, frame age 5 ms",
     ]
 
 
@@ -129,7 +134,7 @@ def assert_closed(created, pins, bus):
 
 @pytest.mark.parametrize(
     "end, code",
-    [(None, 0), (CameraLost("no frame"), 3), (RuntimeError("bug"), None), (KeyboardInterrupt(), None)],
+    [(None, 0), (CameraLost("no frame"), 3), (RuntimeError("bug"), 4), (KeyboardInterrupt(), None)],
     ids=["stop", "camera", "bug", "interrupt"],
 )
 def test_parts_are_closed_however_the_loop_ends(monkeypatch, opened, pins, bus, end, code):
@@ -178,3 +183,104 @@ def test_interrupt_while_opening_parts_closes_those_already_open(monkeypatch, op
         main.main([])
     assert opened[0].led is None and opened[0].buzzer is None
     assert not pins.pin(24).state
+
+
+class Frames(FakeSource):
+    """One frame every 0.1 s of sensor time."""
+
+    def read(self):
+        frame = super().read()
+        t = frame.seq * 100_000_000 + 1_000_000_000
+        return dataclasses.replace(frame, image=np.zeros((16, 16, 3), np.uint8), t_sensor_ns=t)
+
+
+@pytest.fixture
+def detecting(monkeypatch, opened, tmp_path):
+    """main() with detection enabled, a fake detector and events in tmp_path."""
+    config = load_config(SHIPPED_CONFIG)
+    detection = dataclasses.replace(config.detection, enabled=True, events=str(tmp_path / "events"))
+    monkeypatch.setattr(main, "load_config", lambda path: dataclasses.replace(config, detection=detection))
+    seen = types.SimpleNamespace(images=0, error=None, watches=[], events=tmp_path / "events")
+
+    def detect(image):
+        if seen.error:
+            raise seen.error
+        seen.images += 1
+        if seen.images <= 10:
+            return [Detection(100, 100, 180, 300, 0.9)]  # standing
+        return [Detection(60, 260, 260, 320, 0.9)]  # lying
+
+    class Watch(main.FallWatch):
+        def __init__(self, config):
+            super().__init__(config)
+            seen.watches.append(self)
+
+    monkeypatch.setitem(main.BACKENDS, "ncnn", lambda folder, threads: None)
+    monkeypatch.setattr(main, "Detector", lambda *args: types.SimpleNamespace(detect=detect))
+    monkeypatch.setattr(main, "FallWatch", Watch)
+    return seen
+
+
+def test_detection_disabled_loads_no_model_and_starts_no_thread(monkeypatch, signals_restored):
+    monkeypatch.setattr(main, "FallWatch", lambda config: pytest.fail("detection is disabled"))
+    threads = []
+
+    def look():
+        threads.extend(t.name for t in threading.enumerate())
+        signal.raise_signal(signal.SIGTERM)
+
+    monkeypatch.setattr(main, "CameraSource", lambda config: Frames([look]))
+    assert main.main([]) == 0
+    assert threads and "clips" not in threads
+
+
+def test_a_fall_in_the_frames_creates_an_event_and_a_clip(monkeypatch, detecting, pins, bus, opened):
+    source = Frames([0] * 39 + [lambda: signal.raise_signal(signal.SIGTERM)])
+    monkeypatch.setattr(main, "CameraSource", lambda config: source)
+    assert main.main([]) == 0
+    assert (source.reads, detecting.images) == (40, 40)
+    assert sorted(p.suffix for p in detecting.events.iterdir()) == [".json", ".mp4"]
+    assert not detecting.watches[0]._recorder._thread.is_alive()
+    assert_closed(opened, pins, bus)
+
+
+@pytest.mark.parametrize(
+    "end, error",
+    [(CameraLost("no frame"), None), (0, RuntimeError("inference failed"))],
+    ids=["camera", "model"],
+)
+def test_failure_closes_recorder_and_parts(monkeypatch, detecting, pins, bus, opened, end, error):
+    def fail_next():
+        detecting.error = error
+
+    source = Frames([0, fail_next] if error else [0, end])
+    monkeypatch.setattr(main, "CameraSource", lambda config: source)
+    if error:
+        assert main.main([]) == 4
+    else:
+        assert main.main([]) == 3
+    assert source.closed == 1
+    assert not detecting.watches[0]._recorder._thread.is_alive()
+    assert_closed(opened, pins, bus)
+
+
+def test_model_that_cannot_load_closes_the_parts(monkeypatch, detecting, pins, bus, opened):
+    def broken(folder, threads):
+        raise RuntimeError("cannot load")
+
+    monkeypatch.setitem(main.BACKENDS, "ncnn", broken)
+    monkeypatch.setattr(main, "CameraSource", lambda config: pytest.fail("camera must not start"))
+    assert main.main([]) == 2
+    assert_closed(opened, pins, bus)
+    assert not detecting.events.exists()
+
+
+def test_log_label_is_fps_only_when_frames_are_processed(monkeypatch, stop, caplog):
+    clock = itertools.count()
+    monkeypatch.setattr(main.time, "monotonic", lambda: float(next(clock)))
+    processed = []
+    with caplog.at_level(logging.INFO, logger="edge"):
+        main.run(FakeSource([0, stop.set]), stop, 1.0, processed.append)
+    assert [f.seq for f in processed] == [0, 1]
+    assert any(m.startswith("mean FPS 1.0") for m in caplog.messages)
+    assert not any("read rate" in m for m in caplog.messages)
