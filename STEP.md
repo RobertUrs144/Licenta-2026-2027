@@ -1,7 +1,7 @@
 # STEP
 
 ## Doing
-Nothing in progress. M1 waits for the parts
+M3: questions answered, design next. M1 waits for the parts
 
 ## Done last
 M2 detector benchmark: NCNN at 320x256 chosen as the working setting
@@ -66,6 +66,13 @@ Answers I gave in the setup session. They become binding ADRs only after I appro
 | M2 scene | Photo of a person, full screen on a laptop or tablet (no sleep, fixed brightness), constant lighting |
 | M2 benchmark | Pretrained YOLOv8n detector, FP32, ONNX Runtime and NCNN, inputs 640/480/416/320, 3 runs of 60 s each; FP16/INT8 in M3 |
 | Detector after M2 | NCNN, FP32, 320x256 until M3; then compared with 416x320 on accuracy |
+| Fall rule (M3) | Box shape and movement from the M2 detector. A quick drop followed by staying down counts; slow lying down does not (a slow collapse can be missed: stated limit) |
+| Classes | Fallen or not fallen, as in UR Fall; sitting is tested as a non-fall activity |
+| Choosing the limits | UR Fall with 5-fold cross-validation by video, then frozen; my 50 scenarios are the untouched final test |
+| My 50 scenarios | Recorded as frames on the Pi with a backup on the PC, never in git, tested offline with every setting, deleted after the defence |
+| False alarms | 24 hours in total of normal daily life; only alarm times and alarm clips are kept, locally |
+| Event clip | 10 s before and 10 s after the fall; earlier frames only in memory |
+| O6 in M3 | Postponed until the servos arrive and the advisor confirms O6 |
 | Model conversion | On the Pi, in an environment separate from the edge venv |
 | Audio parts | INMP441 microphone + MAX98357A amplifier (I2S) |
 | Part failure at startup | Continue without the part, log it, red LED. The camera still exits with code 3 |
@@ -93,3 +100,4 @@ These replace the Firebase, UPS and pan-tilt parts of `plan-claude-code-thesis-e
 - 2026-12-31: local parts design approved (`adr/edge/local-parts.md`); code written before the parts arrive, all parts disabled
 - 2026-12-31: camera check passed; benchmark trial ran without errors (nothing stored). Claude Code was open, so its figures are not used
 - 2027-01-01: M2 series `m2-a` complete and analysed; NCNN at 320x256 approved as the working choice
+- 2027-01-01: M3 started; eight questions answered. UR Fall page checked: CC BY-NC-SA 4.0, about 4.5 GB of front-camera colour images, labels for the front camera only
