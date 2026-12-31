@@ -1,4 +1,4 @@
-"""Edge program. For now it only reads camera frames; detection comes in M3.
+"""Edge program. For now it reads camera frames and opens the enabled parts; detection comes in M3.
 
 Exit codes: 0 normal stop, 1 hardware check failed, 2 bad configuration, 3 camera problem.
 """
@@ -12,6 +12,7 @@ import time
 from pathlib import Path
 
 from config import ConfigError, load_config
+from parts import Parts
 from verify import verify_hardware
 from vision.camera import CameraSource
 from vision.frames import EXIT_CAMERA, CameraError, FrameSource
@@ -64,9 +65,15 @@ def main(argv: list[str] | None = None) -> int:
         return EXIT_OK if verify_hardware(config) else EXIT_CHECK_FAILED
 
     stop = threading.Event()
-    for sig in (signal.SIGINT, signal.SIGTERM):
+    # SIGHUP: the terminal was closed.
+    for sig in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
         signal.signal(sig, lambda *_: stop.set())
-    return run(CameraSource(config.camera), stop, config.log.summary_interval_s)
+    parts = Parts(config)
+    try:
+        parts.open()
+        return run(CameraSource(config.camera), stop, config.log.summary_interval_s)
+    finally:
+        parts.close()
 
 
 if __name__ == "__main__":

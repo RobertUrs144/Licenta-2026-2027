@@ -13,3 +13,33 @@ read_timeout_s = 2.0
 [log]
 level = "INFO"
 summary_interval_s = 10.0
+
+# Parts next to the camera. Test each one with try_part.py, then set enabled = true.
+# Pins are GPIO numbers from hardware/pin-plan.md.
+
+[button]                     # "I'm OK"
+enabled = false
+pin = 17
+
+[buzzer]
+enabled = false
+pin = 22
+
+[led]
+enabled = false
+red_pin = 23
+green_pin = 24
+active_high = true           # false for an LED with a common anode
+
+[audio]                      # INMP441 microphone and MAX98357A amplifier
+enabled = false
+device = "plughw:0,0"        # placeholder; take the card number from `arecord -l`
+
+[pan_tilt]                   # PCA9685: pan on channel 0, tilt on channel 1
+enabled = false
+i2c_bus = 1
+address = 0x40               # confirm with `i2cdetect -y 1`
+pan_min_us = 1400            # chosen, narrow on purpose; widen after checking the mechanics
+pan_max_us = 1600
+tilt_min_us = 1400
+tilt_max_us = 1600

@@ -2,9 +2,10 @@ import subprocess
 
 import numpy as np
 import pytest
+from conftest import PART_NAMES, parts_config
 
 import verify
-from config import Config, LogConfig
+from parts import Parts
 from vision.camera import CameraSource
 from vision.frames import CameraError, CameraLost, Frame
 
@@ -20,8 +21,8 @@ def good(monkeypatch, picam):
 
 
 @pytest.fixture
-def config(camera_config):
-    return Config(camera_config, LogConfig("INFO", 10.0))
+def config():
+    return parts_config()
 
 
 @pytest.fixture
@@ -144,3 +145,35 @@ def test_output_of_failing_command(monkeypatch, error):
 
 def test_check_camera_passes_with_the_real_source_class(picam, camera_config):
     assert all(status == "PASS" for status, _ in verify.check_camera(CameraSource(camera_config)))
+
+
+def test_disabled_parts_are_skipped_and_do_not_fail(run_verify):
+    ok, out = run_verify()
+    assert ok
+    for name in PART_NAMES:
+        assert f"SKIP  {name}: disabled in config.toml" in out
+
+
+def test_enabled_parts_pass_and_are_closed(sound, bus, pins):
+    device = Parts(parts_config(*PART_NAMES))
+    results = list(verify.check_parts(device))
+    assert [status for status, _ in results] == ["PASS"] * 5
+    assert bus.closed == 1 and device.led is None
+    assert not any(pins.pin(n).state for n in (22, 23, 24))
+
+
+def test_a_failed_part_fails_the_check(good, capsys, sound, bus):
+    sound.returncode["aplay"] = 1
+    assert not verify.verify_hardware(parts_config("audio", "pan_tilt"))
+    out = capsys.readouterr().out
+    assert "FAIL  audio: AudioError" in out and "PASS  pan_tilt" in out and "SKIP  led" in out
+    assert "Result: FAILED" in out and "throttling" in out
+    assert bus.closed == 1
+
+
+def test_parts_are_closed_if_the_consumer_stops_early(bus):
+    device = Parts(parts_config("led", "pan_tilt"))
+    results = verify.check_parts(device)
+    next(results)
+    results.close()
+    assert bus.closed == 1 and device.led is None

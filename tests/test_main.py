@@ -4,7 +4,7 @@ import signal
 import threading
 
 import pytest
-from conftest import SHIPPED_CONFIG, FakeSource
+from conftest import PART_NAMES, SHIPPED_CONFIG, FakeSource, parts_config
 
 import main
 from vision.frames import CameraError, CameraLost
@@ -17,7 +17,7 @@ def stop():
 
 @pytest.fixture
 def signals_restored(monkeypatch):
-    saved = {s: signal.getsignal(s) for s in (signal.SIGINT, signal.SIGTERM)}
+    saved = {s: signal.getsignal(s) for s in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP)}
     monkeypatch.setattr(main.logging, "basicConfig", lambda **_: None)
     yield
     for sig, handler in saved.items():
@@ -78,7 +78,9 @@ def test_bad_config_exit_code(tmp_path, capsys, text):
     assert "configuration error" in capsys.readouterr().err
 
 
-@pytest.mark.parametrize("sig, presses", [(signal.SIGTERM, 1), (signal.SIGINT, 1), (signal.SIGINT, 3)])
+@pytest.mark.parametrize(
+    "sig, presses", [(signal.SIGTERM, 1), (signal.SIGHUP, 1), (signal.SIGINT, 1), (signal.SIGINT, 3)]
+)
 def test_signal_stops_cleanly(monkeypatch, signals_restored, sig, presses):
     def press():
         for _ in range(presses):
@@ -102,3 +104,77 @@ def test_verify_hardware_exit_code(monkeypatch, signals_restored, passed, code):
     monkeypatch.setattr(main, "verify_hardware", lambda config: passed)
     monkeypatch.setattr(main, "CameraSource", lambda config: pytest.fail("loop must not start"))
     assert main.main(["--verify-hardware"]) == code
+
+
+@pytest.fixture
+def opened(monkeypatch, signals_restored, sound, bus):
+    """main() with every part enabled. Returns the Parts objects it created."""
+    created = []
+
+    class Spy(main.Parts):
+        def __init__(self, config):
+            super().__init__(parts_config(*PART_NAMES))
+            created.append(self)
+
+    monkeypatch.setattr(main, "Parts", Spy)
+    return created
+
+
+def assert_closed(created, pins, bus):
+    (device,) = created
+    assert all(getattr(device, n) is None for n in ("button", "buzzer", "led", "pan_tilt"))
+    assert bus.closed == 1
+    assert not any(pins.pin(n).state for n in (22, 23, 24))
+
+
+@pytest.mark.parametrize(
+    "end, code",
+    [(None, 0), (CameraLost("no frame"), 3), (RuntimeError("bug"), None), (KeyboardInterrupt(), None)],
+    ids=["stop", "camera", "bug", "interrupt"],
+)
+def test_parts_are_closed_however_the_loop_ends(monkeypatch, opened, pins, bus, end, code):
+    green = []
+
+    def look():
+        green.append(pins.pin(24).state)
+        if end is None:
+            signal.raise_signal(signal.SIGTERM)
+
+    source = FakeSource([look] if end is None else [look, end])
+    monkeypatch.setattr(main, "CameraSource", lambda config: source)
+    if code is None:
+        with pytest.raises(type(end)):
+            main.main([])
+    else:
+        assert main.main([]) == code
+    assert green == [True] and source.closed == 1
+    assert_closed(opened, pins, bus)
+
+
+@pytest.mark.parametrize("broken", ["audio", "pan_tilt"])
+def test_a_failed_part_lets_the_loop_run(monkeypatch, opened, pins, sound, bus, broken):
+    if broken == "audio":
+        sound.errors["arecord"] = FileNotFoundError("arecord")
+    else:
+        bus.fail = lambda op, reg: OSError("no driver") if reg == 0x00 else None
+    red = []
+
+    def look():
+        red.append(pins.pin(23).state)
+        signal.raise_signal(signal.SIGTERM)
+
+    source = FakeSource([0, look])
+    monkeypatch.setattr(main, "CameraSource", lambda config: source)
+    assert main.main([]) == 0
+    assert (source.reads, red) == (2, [True])
+    assert list(opened[0].failed) == [broken]
+    assert_closed(opened, pins, bus)
+
+
+def test_interrupt_while_opening_parts_closes_those_already_open(monkeypatch, opened, pins, sound):
+    sound.errors["aplay"] = KeyboardInterrupt()
+    monkeypatch.setattr(main, "CameraSource", lambda config: pytest.fail("camera must not start"))
+    with pytest.raises(KeyboardInterrupt):
+        main.main([])
+    assert opened[0].led is None and opened[0].buzzer is None
+    assert not pins.pin(24).state

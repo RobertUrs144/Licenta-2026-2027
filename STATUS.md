@@ -29,9 +29,12 @@ Every milestone follows the 9 steps in `CLAUDE.md`: questions, ADRs, code, tests
 - [x] Capture run on the real camera: 30 s, no skipped frames, clean stop
 - [ ] `--verify-hardware`: field-of-view check fixed for libcamera 0.8, waiting for my rerun
 - [ ] Pin plan checked against the pinout and the modules (`hardware/pin-plan.md`, unverified)
-- [ ] Buttons, buzzer, LED (not connected yet)
-- [ ] Microphone INMP441 and amplifier MAX98357A (not connected yet)
-- [ ] Pan-tilt: servo driver, movement limits, separate 5 V supply (PCA9685 not connected yet)
+- [x] Code for the parts, tested only with simulated parts; every part is disabled in `config.toml`
+- [ ] Button, buzzer, LED connected, `try_part.py` passed, enabled (parts not here yet)
+- [ ] Microphone INMP441 and amplifier MAX98357A connected, `speaker`, `mic` and `duplex` passed, enabled (parts not here yet)
+- [ ] Pan-tilt with separate 5 V supply connected, limits set after the mechanical check, `pan` and `tilt` passed, enabled (parts not here yet)
+- [ ] Crash check: does the buzzer or a servo stop when the program is killed?
+
 
 ## M2 Early detector benchmark (O2), interval 03
 - [x] Benchmark design approved; detector code for both runtimes
@@ -122,7 +125,7 @@ Prepare
 - [ ] ADRs: `scenarios-a-b-c-d`, `power-and-power-measurement`, `filesystem-resilience`
 - [ ] O1 criteria without UPS and cooler agreed with the advisor
 - [ ] USB-C power meter available
-- [ ] Program starts on boot and restarts after any error code
+- [ ] Program starts on boot and restarts after any error code; the service needs a writable working directory (lgpio) and must switch the LED and buzzer off after a crash
 Measure
 - [ ] Power budget table: idle and peak current
 - [ ] Scenario B: 60 minutes with camera, detection and voice; temperature, clock, throttling, power, FPS per 1 s window. This is the O2 acceptance run
@@ -148,7 +151,7 @@ Measure
 If time runs short, cut the FP16/INT8 comparison first.
 
 ## Docs edits awaiting approval (nothing in docs/ has been changed)
-- [ ] proiect.md: Firebase to self-hosted backend; UPS out of the hardware list and O1; pan-tilt no longer optional; add O6; OS release after the M1 check; SHT4x sensor removed (context, O1, hardware list, scope); audio is INMP441 + MAX98357A instead of the USB speakerphone; no Active Cooler (hardware list, O1, power budget)
+- [ ] proiect.md: Firebase to self-hosted backend; UPS out of the hardware list and O1; pan-tilt no longer optional; add O6; OS release after the M1 check; SHT4x sensor removed (context, O1, hardware list, scope); audio is INMP441 + MAX98357A instead of the USB speakerphone; no Active Cooler (hardware list, O1, power budget); one button, no push-to-talk button
 - [ ] evaluare.md: third transport to HTTP file transfer; Scenario C and O1 criteria without UPS; battery runtime; add a metric for O6; remove Sensor Reliability and Scenario D, and the sensor tasks in O2 and Scenario B
 - [ ] literatura.md: contribution 4 (UPS comparison); transport names in contribution 3 and Paper 10; UPS wording in Paper 09; Paper 08 (microclimate sensors) no longer supports a component
 - [ ] evaluare.md: O1 pass criterion and Scenario B without active cooling; ambient temperature without a thermometer

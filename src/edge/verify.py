@@ -9,20 +9,29 @@ from importlib import metadata
 import numpy as np
 
 from config import Config
+from parts import Parts
 from vision.camera import CameraSource
 from vision.frames import CameraError
 
 DEBIAN = "13"
 PYTHON = "3.13.5"
-APT_PACKAGES = ("python3-picamera2", "python3-libcamera", "python3-numpy", "python3-av")
+APT_PACKAGES = (
+    "python3-picamera2",
+    "python3-libcamera",
+    "python3-numpy",
+    "python3-av",
+    "python3-gpiozero",
+    "python3-lgpio",
+    "python3-smbus2",
+    "alsa-utils",
+)
 PIP_PACKAGES = ("aiortc", "av", "onnxruntime", "ncnn", "opencv-python-headless")
 # Chosen limits for this check, not measured values.
 FRAMES = 60
 MAX_AGE_NS = 1_000_000_000
 CROP_TOLERANCE = 0.01
-NOT_CONNECTED = ("microphone and amplifier", "pan-tilt", "buttons", "buzzer", "LED")
 
-Result = tuple[str, str]  # status (PASS, FAIL, WARN or INFO) and text
+Result = tuple[str, str]  # status (PASS, FAIL, WARN, INFO or SKIP) and text
 
 
 def _output(*command: str) -> str:
@@ -90,6 +99,20 @@ def check_camera(source: CameraSource) -> Iterator[Result]:
         source.close()
 
 
+def check_parts(parts: Parts) -> Iterator[Result]:
+    try:
+        parts.open()
+        for name in parts.NAMES:
+            if not parts.enabled(name):
+                yield "SKIP", f"{name}: disabled in config.toml"
+            elif name in parts.failed:
+                yield "FAIL", f"{name}: {parts.failed[name]}"
+            else:
+                yield "PASS", f"{name}: opened (only try_part.py shows that it is wired correctly)"
+    finally:
+        parts.close()
+
+
 def check_power() -> Iterator[Result]:
     flags = _output("vcgencmd", "get_throttled").removeprefix("throttled=")
     yield ("PASS" if flags == "0x0" else "WARN"), f"throttling and undervoltage flags: {flags}"
@@ -98,11 +121,14 @@ def check_power() -> Iterator[Result]:
 def verify_hardware(config: Config, make_source: Callable = CameraSource) -> bool:
     """Prints one line per check and returns True if none failed."""
     ok = True
-    for check in (check_platform(), check_camera(make_source(config.camera)), check_power()):
+    for check in (
+        check_platform(),
+        check_camera(make_source(config.camera)),
+        check_parts(Parts(config)),
+        check_power(),
+    ):
         for status, text in check:
             print(f"{status}  {text}", flush=True)
             ok = ok and status != "FAIL"
-    for part in NOT_CONNECTED:
-        print(f"SKIP  {part}: not connected")
     print("Result:", "OK" if ok else "FAILED")
     return ok

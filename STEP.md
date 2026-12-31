@@ -23,6 +23,14 @@ M2 trial, series and analysis, then I choose the runtime and input size; the res
   - [ ] `venv/bin/python eval/scripts/bench_detector.py eval/scenarios/m2-detector.toml --series m2-a` (repeat the same command if it stops)
   - [ ] `venv/bin/python eval/scripts/analyze_detector.py --series m2-a`
 
+### When the parts arrive (one part at a time, power off while wiring)
+Wait until the M2 series is complete: boot settings, edits to `config.toml` and commits all break a running series.
+- [ ] Pin plan checked with Claude first
+- [ ] `sudo raspi-config nonint do_i2c 0` and `echo "dtoverlay=googlevoicehat-soundcard" | sudo tee -a /boot/firmware/config.txt`, then reboot
+- [ ] `arecord -l; aplay -l; i2cdetect -y 1`, then set the audio device in `config.toml`
+- [ ] `venv/bin/python src/edge/try_part.py button` (then `buzzer`, `led`, `speaker`, `mic`, `duplex`, `pan`, `tilt`)
+- [ ] After each passed test: `enabled = true` in `config.toml`, take the part out of `test_shipped_config_has_the_part_disabled`, then `--verify-hardware`
+
 ## Open questions
 - Without a cooler: can O1 still require no throttling?
 - No room thermometer: evaluare.md requires ambient conditions for every run
@@ -63,6 +71,9 @@ Answers I gave in the setup session. They become binding ADRs only after I appro
 | M2 benchmark | Pretrained YOLOv8n detector, FP32, ONNX Runtime and NCNN, inputs 640/480/416/320, 3 runs of 60 s each; FP16/INT8 in M3 |
 | Model conversion | On the Pi, in an environment separate from the edge venv |
 | Audio parts | INMP441 microphone + MAX98357A amplifier (I2S) |
+| Part failure at startup | Continue without the part, log it, red LED. The camera still exits with code 3 |
+| Talking at home | Hands-free; no push-to-talk button on the device |
+| Status LED | Green working, red fault, blinking red fall alarm, off not running |
 | SHT4x sensor | Cancelled: not relevant to this project (O1 and Scenario D are affected) |
 | UPS HAT | Not bought; the comparison moves to future work |
 | Code license | AGPL-3.0 |
@@ -82,3 +93,4 @@ These replace the Firebase, UPS and pan-tilt parts of `plan-claude-code-thesis-e
 - 2026-12-30: M2 benchmark, analysis scripts and tests written and reviewed; scene changed from a printed photo to a photo on a screen
 - 2026-12-31: AGPL-3.0 license added; PC setup done, M0 complete
 - 2026-12-31: detailed steps for M3 to M10 and an early voice delay test (M1b) added to STATUS.md
+- 2026-12-31: local parts design approved (`adr/edge/local-parts.md`); code written before the parts arrive, all parts disabled

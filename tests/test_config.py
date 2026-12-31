@@ -1,7 +1,7 @@
 import re
 
 import pytest
-from conftest import SHIPPED_CONFIG
+from conftest import PART_NAMES, SHIPPED_CONFIG
 
 from config import ConfigError, load_config
 
@@ -60,7 +60,7 @@ def test_bad_value(tmp_path, key, value, message):
     [
         (SHIPPED.replace("fps = 30", "# no fps"), "missing key camera.fps"),
         (SHIPPED.replace("[log]", "extra = 1\n[log]"), "unknown key camera.extra"),
-        (SHIPPED + "[audio]\n", "unknown key audio"),
+        (SHIPPED + "[sensor]\n", "unknown key sensor"),
         ("top = 1\n" + SHIPPED, "unknown key top"),
         (SHIPPED.split("[log]")[0], r"section \[log\] is missing"),
         ("", "is missing"),
@@ -88,3 +88,71 @@ def test_unreadable_file(tmp_path, monkeypatch, kind):
         monkeypatch.setattr(type(path), "read_text", denied)
     with pytest.raises(ConfigError, match="cannot read"):
         load_config(path)
+
+
+def with_part(section, key, value):
+    pattern = rf"(?ms)(^\[{section}\].*?^{key} = )[^#\n]*"
+    text, count = re.subn(pattern, lambda m: f"{m[1]}{value} ", SHIPPED, count=1)
+    assert count == 1
+    return text
+
+
+@pytest.mark.parametrize("name", PART_NAMES)
+def test_shipped_config_has_the_part_disabled(name):
+    assert getattr(load_config(SHIPPED_CONFIG), name).enabled is False
+
+
+BAD_PARTS = [
+    *[(name, "enabled", bad, "type bool") for name in PART_NAMES for bad in ("1", '"true"')],
+    ("led", "active_high", "0", "type bool"),
+    ("button", "pin", "true", "type int"),
+    ("button", "pin", "17.0", "type int"),
+    ("button", "pin", "0", "positive"),
+    ("pan_tilt", "i2c_bus", "true", "type int"),
+    ("pan_tilt", "address", "false", "type int"),
+    ("pan_tilt", "pan_min_us", "true", "type int"),
+    ("audio", "device", "0", "type str"),
+    # reserved: HAT ID, I2C, amplifier, I2S; 28 does not exist
+    *[("button", "pin", str(p), "free GPIO") for p in (1, 2, 3, 16, 18, 19, 20, 21, 28)],
+    ("buzzer", "pin", "2", "free GPIO"),
+    ("led", "red_pin", "18", "free GPIO"),
+    ("led", "green_pin", "40", "free GPIO"),
+    ("button", "pin", "22", "different pins"),
+    ("buzzer", "pin", "23", "different pins"),
+    ("led", "red_pin", "24", "different pins"),
+    ("led", "green_pin", "17", "different pins"),
+    *[
+        ("pan_tilt", f"{axis}_{end}_us", value, f"{axis} limits")
+        for axis in ("pan", "tilt")
+        # outside the fixed limits, equal, reversed
+        for end, value in (("min", "999"), ("max", "2001"), ("min", "1600"), ("min", "1700"), ("max", "1300"))
+    ],
+]
+
+
+@pytest.mark.parametrize("section, key, value, message", BAD_PARTS)
+def test_bad_part_value(tmp_path, section, key, value, message):
+    with pytest.raises(ConfigError, match=message):
+        load_text(tmp_path, with_part(section, key, value))
+
+
+@pytest.mark.parametrize(
+    "section, key, value",
+    [
+        ("button", "pin", "4"),
+        ("button", "pin", "27"),
+        ("pan_tilt", "pan_min_us", "1000"),
+        ("pan_tilt", "tilt_max_us", "2000"),
+        ("led", "active_high", "false"),
+    ],
+)
+def test_part_value_at_the_edge_is_accepted(tmp_path, section, key, value):
+    load_text(tmp_path, with_part(section, key, value))
+
+
+@pytest.mark.parametrize("name", PART_NAMES)
+def test_missing_part_section(tmp_path, name):
+    text, count = re.subn(rf"(?ms)^\[{name}\].*?(?=^\[|\Z)", "", SHIPPED)
+    assert count == 1
+    with pytest.raises(ConfigError, match=rf"section \[{name}\] is missing"):
+        load_text(tmp_path, text)
