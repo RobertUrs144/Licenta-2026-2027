@@ -33,6 +33,7 @@ node_modules/
 
 # Recordings of people and large raw media (run records stay in git)
 recordings/
+data/
 results/raw/**/*.wav
 results/raw/**/*.mp4
 results/raw/**/*.h264

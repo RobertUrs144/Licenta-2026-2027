@@ -1,7 +1,7 @@
 # STEP
 
 ## Doing
-M3: questions answered, design next. M1 waits for the parts
+M3: design approved; dataset download, fall rule and tuning scripts. M1 waits for the parts
 
 ## Done last
 M2 detector benchmark: NCNN at 320x256 chosen as the working setting
@@ -19,6 +19,11 @@ None
 - [x] `venv/bin/python src/edge/main.py --verify-hardware; echo "exit=$?"` (passed 2026-12-31, field of view included)
 - [x] `timeout -s TERM 30 venv/bin/python src/edge/main.py; echo "exit=$?"` (124 expected, with "camera closed" in the log)
 - [x] M2: trial, series `m2-a` (24 of 24 runs valid) and analysis
+
+### M3, UR Fall (after the download is complete)
+- [ ] `venv/bin/python eval/scripts/get_urfall.py` ends with "complete"; its checksum file is committed
+- [ ] `venv/bin/python eval/scripts/detect_boxes.py eval/scenarios/m3-fall.toml --size 320`, then `--size 416`
+- [ ] `tune_fall.py` for each box file, then `compare_sizes.py`
 
 ### When the parts arrive (one part at a time, power off while wiring)
 - [ ] Pin plan checked with Claude first
@@ -102,3 +107,4 @@ These replace the Firebase, UPS and pan-tilt parts of `plan-claude-code-thesis-e
 - 2026-12-31: camera check passed; benchmark trial ran without errors (nothing stored). Claude Code was open, so its figures are not used
 - 2027-01-01: M2 series `m2-a` complete and analysed; NCNN at 320x256 approved as the working choice
 - 2027-01-01: M3 started; eight questions answered. UR Fall page checked: CC BY-NC-SA 4.0, about 4.5 GB of front-camera colour images, labels for the front camera only
+- 2027-01-01: informal check on three UR Fall sequences: the detector often misses people lying down. M3 design approved with the rule "not seen upright again for 2 s after a quick drop"

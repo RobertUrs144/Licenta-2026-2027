@@ -28,7 +28,7 @@ One loop pulling the newest frame. Reconsider if M2 shows that the loop blocks a
 - FPS = frames that completed capture, detection and post-processing per 1 s window, by completion time. Empty windows count as 0.
 - Capture rate and inference latency are reported separately and never called FPS.
 - Skipped frames are counted and reported.
-- No image is saved by default.
+- No image is saved by default. Exceptions: the clip of a detected fall (`adr/shared/event-and-clip-formats.md`) and recordings the user starts for the local scenarios. (Approved by user, 2027-01-01)
 
 ## Evidence
 - Newest-frame behaviour, BGR order and copying: read in the Picamera2 0.3.39 source.

@@ -1,0 +1,32 @@
+# M3: tuning of the fall rule on UR Fall. Rules: adr/eval/metrics-and-thresholds.md.
+# All values are chosen settings, not measurements.
+
+[boxes]                      # detection, run once per image size
+runtime = "ncnn"
+sizes = [320, 416]
+threads = 4
+min_conf = 0.10              # stored; the rule filters again with its own limit
+iou = 0.45
+
+[grid]                       # tuned
+down_ratio = [0.8, 1.0, 1.2]
+drop_fraction = [0.3, 0.45, 0.6]
+drop_s = [0.6, 0.8, 1.0]
+conf = [0.15, 0.25]
+lost_counts = [true, false]
+
+[chosen]
+stay_s = 2.0
+settle_s = 1.0
+forget_s = 2.0
+
+[evaluation]
+folds = 5
+max_fps = 15                 # frames are thinned to this rate, the FPS target
+extension_s = 3.0            # frames without a person after the last image
+drop_before_s = 2.0          # a fall counts as found if the drop lies between this long before
+drop_after_s = 1.0           # and this long after the first frame labelled as lying
+size_margin = 2              # 416 must get this many more sequences right to be considered
+
+[target]
+sensitivity = 0.90           # target from docs/proiect.md, not a result

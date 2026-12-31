@@ -53,18 +53,20 @@ From the risk list in `proiect.md`. It is a feasibility check, not a thesis resu
 
 ## M3 Detection logic and evaluation on UR Fall (O2, O6), intervals 04-05
 Prepare
-- [ ] ADRs: `dataset-ur-fall` (label mapping, no sitting class), `local-fall-scenarios`, `metrics-and-thresholds`, `event-and-clip-formats`, `pan-tilt-control-and-tracking`
+- [x] ADRs: `dataset-ur-fall`, `local-fall-scenarios`, `metrics-and-thresholds` (O2), `event-and-clip-formats`
 - [ ] UR Fall: source and terms checked, downloaded outside git, checksums stored
-- [ ] Metric and target for O6
+- [ ] After the servos arrive: ADR `pan-tilt-control-and-tracking`, metric and target for O6
 Build
-- [ ] Fall decision: posture (Upright / Sitting / Fallen) and event logic over time, with tests
+- [x] Fall rule (fallen / not fallen), with tests
+- [x] Scripts: dataset download, boxes per image size, tuning with 5 folds, comparison of the sizes
 - [ ] Motion gating or frame skipping, only if M2 shows that it is needed
 - [ ] Event clip saved on the device when a fall is detected
-- [ ] Pan-tilt auto-tracking; detection behaviour defined while the camera moves
+- [ ] After the servos arrive: pan-tilt auto-tracking; detection behaviour defined while the camera moves
 Measure
-- [ ] UR Fall: frame-level precision, recall and F1; event-level sensitivity and specificity; detection delay
-- [ ] 50 local scenarios performed by me: falls forward, backward, sideways and from a chair; non-falls (sitting quickly, bending, lying down on purpose)
-- [ ] False alarms per day (recording length to be decided)
+- [ ] UR Fall: frame-level precision, recall and F1; event-level sensitivity and specificity
+- [ ] Fall limits frozen and committed before the local test
+- [ ] 50 local scenarios performed by me (25 falls, 25 everyday actions): results and detection delay
+- [ ] False alarms per day: 24 hours in total
 - [ ] Accuracy at 320x256 compared with 416x320; final input size decided
 - [ ] FP32 / FP16 / INT8: accuracy and FPS (first to cut)
 - [ ] O6: tracking result, CPU cost, effect on detection
