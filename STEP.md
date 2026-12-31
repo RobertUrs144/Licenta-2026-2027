@@ -10,7 +10,7 @@ M2 detector benchmark: NCNN at 320x256 chosen as the working setting
 M3: questions and ADRs (dataset, metrics, local scenarios). M1 parts and the early voice test (M1b) when the parts arrive
 
 ## Blockers
-- Advisor's opinion on O6, O1 without UPS, sensor and active cooling, and the O5 transport change
+None
 
 ## Run on the Pi (my steps)
 - [x] `sudo apt install -y nodejs` (v20.19.2)
@@ -72,7 +72,8 @@ Answers I gave in the setup session. They become binding ADRs only after I appro
 | My 50 scenarios | Recorded as frames on the Pi with a backup on the PC, never in git, tested offline with every setting, deleted after the defence |
 | False alarms | 24 hours in total of normal daily life; only alarm times and alarm clips are kept, locally |
 | Event clip | 10 s before and 10 s after the fall; earlier frames only in memory |
-| O6 in M3 | Postponed until the servos arrive and the advisor confirms O6 |
+| O6 in M3 | Postponed until the servos arrive |
+| Advisor | I handle all contact with the advisor myself; it blocks nothing here |
 | Model conversion | On the Pi, in an environment separate from the edge venv |
 | Audio parts | INMP441 microphone + MAX98357A amplifier (I2S) |
 | Part failure at startup | Continue without the part, log it, red LED. The camera still exits with code 3 |

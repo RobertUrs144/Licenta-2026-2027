@@ -125,7 +125,7 @@ Measure
 ## M8 Resilience and power: 60-minute run, power cuts without UPS (O1), intervals 10-11
 Prepare
 - [ ] ADRs: `scenarios-a-b-c-d`, `power-and-power-measurement`, `filesystem-resilience`
-- [ ] O1 criteria without UPS and cooler agreed with the advisor
+- [ ] O1 criteria without UPS and cooler decided
 - [ ] USB-C power meter available
 - [ ] Program starts on boot and restarts after any error code; the service needs a writable working directory (lgpio) and must switch the LED and buzzer off after a crash
 Measure
@@ -145,7 +145,7 @@ Measure
 - [ ] Faculty requirements checked: template, LaTeX, length, language, deadlines, originality check, rules on AI use
 - [ ] Chapters: introduction, literature, design, implementation, evaluation, conclusions
 - [ ] Every source verified; every number checked by thesis-reviewer
-- [ ] Draft to the advisor; corrections
+- [ ] Corrections to the draft
 - [ ] README and docs match the final system; the installation steps work on a clean Pi
 - [ ] Presentation, demo and a recorded backup of the demo
 - [ ] Final hand-in
@@ -158,10 +158,9 @@ If time runs short, cut the FP16/INT8 comparison first.
 - [ ] literatura.md: contribution 4 (UPS comparison); transport names in contribution 3 and Paper 10; UPS wording in Paper 09; Paper 08 (microclimate sensors) no longer supports a component
 - [ ] evaluare.md: O1 pass criterion and Scenario B without active cooling; ambient temperature without a thermometer
 - [ ] README.md: SHT4x and Active Cooler mentions; OS release after the M1 check
-- [ ] Ask the advisor about O6, O1 without UPS, sensor and active cooling, and the O5 transport change before editing
 
 ## Planning
-- [ ] ADRs for decisions already taken: `scope-objectives` (after the advisor answers), `repo-layout`, `code-license`
+- [ ] ADRs for decisions already taken: `scope-objectives`, `repo-layout`, `code-license`
 - [ ] Fill in `docs/plan-bilunar.md` (dates, tasks, evidence); it is empty, and its intervals do not match the ones used here
 
 ## Maintenance
