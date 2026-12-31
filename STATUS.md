@@ -1,6 +1,7 @@
 # STATUS
 
 Work units for Claude Code. The official calendar stays in `docs/plan-bilunar.md`; the interval mapping is approximate and to be adjusted.
+Every milestone follows the 9 steps in `CLAUDE.md`: questions, ADRs, code, tests, review, commit. It is done when all its boxes are ticked and its raw files are committed.
 
 ## M0 Claude Code and repo setup
 - [x] CLAUDE.md, STATUS.md, STEP.md, .gitignore
@@ -31,26 +32,118 @@ Work units for Claude Code. The official calendar stays in `docs/plan-bilunar.md
 - [ ] Buttons, buzzer, LED (not connected yet)
 - [ ] Microphone INMP441 and amplifier MAX98357A (not connected yet)
 - [ ] Pan-tilt: servo driver, movement limits, separate 5 V supply (PCA9685 not connected yet)
+
 ## M2 Early detector benchmark (O2), interval 03
 - [x] Benchmark design approved; detector code for both runtimes
 - [x] Models converted to ONNX and NCNN; correctness check against the original model passed
 - [x] Benchmark and analysis scripts with tests
-- [ ] Measure FPS on the Pi; I decide on the 15 FPS target afterwards
-## M3 Detection logic and evaluation on UR Fall (O2), intervals 04-05
-- [ ] Event-level metrics, 50 local scenarios, FP32/FP16/INT8
-- [ ] Pan-tilt auto-tracking (O6), including its CPU cost and its effect on detection
+- [ ] Trial run, then the full series of 24 runs and the analysis; I run them on the Pi
+- [ ] I decide on the 15 FPS target, the runtime and the input size; the detector ADR becomes Accepted
+## M1b Early voice delay test (O3), after the microphone and amplifier are connected
+From the risk list in `proiect.md`. It is a feasibility check, not a thesis result.
+- [ ] Choose the software echo cancellation (ADR `audio-hardware-i2s-or-usb`)
+- [ ] Minimal two-way Opus call between the Pi and a laptop with aiortc, on the local network
+- [ ] Mouth-to-ear delay measured with the single-clock method; compared with the 200 ms target
+- [ ] CPU cost of echo cancellation and Opus while the detector runs
+- [ ] I decide whether the voice design stays or changes
+
+## M3 Detection logic and evaluation on UR Fall (O2, O6), intervals 04-05
+Prepare
+- [ ] ADRs: `dataset-ur-fall` (label mapping, no sitting class), `local-fall-scenarios`, `metrics-and-thresholds`, `event-and-clip-formats`, `pan-tilt-control-and-tracking`
+- [ ] UR Fall: source and terms checked, downloaded outside git, checksums stored
+- [ ] Metric and target for O6
+Build
+- [ ] Fall decision: posture (Upright / Sitting / Fallen) and event logic over time, with tests
+- [ ] Motion gating or frame skipping, only if M2 shows that it is needed
+- [ ] Event clip saved on the device when a fall is detected
+- [ ] Pan-tilt auto-tracking; detection behaviour defined while the camera moves
+Measure
+- [ ] UR Fall: frame-level precision, recall and F1; event-level sensitivity and specificity; detection delay
+- [ ] 50 local scenarios performed by me: falls forward, backward, sideways and from a chair; non-falls (sitting quickly, bending, lying down on purpose)
+- [ ] False alarms per day (recording length to be decided)
+- [ ] FP32 / FP16 / INT8: accuracy and FPS (first to cut)
+- [ ] O6: tracking result, CPU cost, effect on detection
+- [ ] Thesis: start the chapter on detection
+
 ## M4 Self-hosted backend: API, database, login, event clips, interval 06
-## M5 Client and incident resolution (O4), intervals 06-07
-- [ ] Voice check-in, "I'm OK" button, escalation, push alerts
-- [ ] Manual pan-tilt control from the app (O6)
+Prepare
+- [ ] Cloud VM chosen: provider, region, cost
+- [ ] ADRs: `backend-and-database`, `authentication-and-access-rules`, `relay-and-turn-hosting`, `clip-storage-and-retention`, `security-secrets-and-data`
+Build
+- [ ] FastAPI and PostgreSQL: data model, migrations, tests
+- [ ] Login for caregivers and devices; access rules tested, including refused access
+- [ ] API for events, device status and event clips; clips deleted after the chosen period
+- [ ] Edge service: sends events, stores them locally and retries when the network is down
+- [ ] Signalling for WebRTC calls
+- [ ] coturn installed and tested
+- [ ] HTTPS, firewall, database backup; no secrets in the repo
+- [ ] Deployment steps documented and repeatable
+
+## M5 Client and incident resolution (O4, O6), intervals 06-07
+Prepare
+- [ ] ADR `push-alerts`; Expo development build runs on my Android phone
+Build
+- [ ] Incident state machine on the Pi: fall, voice question, wait, dismiss or escalate, with tests
+- [ ] Spoken "Are you okay?" prompt, buzzer, LED, "I'm OK" button
+- [ ] App: login, device status, incident list, event clip playback
+- [ ] Push alert when the app is closed, without personal data in the push
+- [ ] Manual pan-tilt control from the app
+Measure (targets from `proiect.md`: prompt within 2 s, 15 s to answer, alert in the app within 5 s)
+- [ ] 50 trial runs: prompt delay, escalation time, button reliability, missed escalations, Wilson intervals
+- [ ] False alarms with and without the voice check
+
 ## M6 WebRTC push-to-talk (O3), intervals 07-08
+- [ ] Two-way voice between the app and the Pi, one talker at a time, only for logged-in caregivers
+- [ ] Echo cancellation with the final microphone, amplifier and speaker
+- [ ] Reconnects after a network loss; works directly and through TURN
+- [ ] Voice and detection run together; decide again what a camera failure does to an active call
+- [ ] Time to first audio after the button press
+- [ ] Mouth-to-ear delay in both directions under Typical Wi-Fi (target: below 200 ms)
+- [ ] Optional: live view on request (software encoding), including its CPU cost
+
 ## M7 Transport comparison: WebRTC / WebSocket / HTTP file transfer, 4 profiles (O5), intervals 09-10
-- [ ] Laptop client: full matrix; phone: confirmation subset
+Core claim of the thesis: protected first.
+Prepare
+- [ ] ADRs: `transports-compared`, `network-profiles-tc-netem`, `single-clock-latency-method`, `statistics-wilson-and-medians`
+- [ ] Two-channel audio recorder available; the measuring setup's own delay checked first
+- [ ] Speech clips for PESQ and STOI: source and license checked
+Build
+- [ ] WebSocket and HTTP file transfer transports, same codec and bitrate as WebRTC or differences documented
+- [ ] Scripted laptop client; network impairment applied in both directions and verified
+Measure
+- [ ] Trial of the full matrix, then 3 transports x 4 profiles x at least 30 repetitions, both directions
+- [ ] Delay (median, p95, p99), time to first audio, jitter, loss or stalls, PESQ, STOI
+- [ ] Phone: confirmation subset
 - [ ] Log background RTT to the VM in every run
+- [ ] Analysis script and plots from the raw files
+
 ## M8 Resilience and power: 60-minute run, power cuts without UPS (O1), intervals 10-11
+Prepare
+- [ ] ADRs: `scenarios-a-b-c-d`, `power-and-power-measurement`, `filesystem-resilience`
+- [ ] O1 criteria without UPS and cooler agreed with the advisor
+- [ ] USB-C power meter available
+- [ ] Program starts on boot and restarts after any error code
+Measure
+- [ ] Power budget table: idle and peak current
+- [ ] Scenario B: 60 minutes with camera, detection and voice; temperature, clock, throttling, power, FPS per 1 s window. This is the O2 acceptance run
+- [ ] Scenario C: 30-50 power cuts during writes; boot success, filesystem errors, program restart
 - [ ] Same SD card throughout Scenario C; logs on tmpfs during measurements
+
 ## M9 Evaluation consolidation: statistics, tables, plots, intervals 12-13
+- [ ] Every objective O1-O6 compared with its target: met, not met or partly met
+- [ ] All tables and plots regenerated from `results/raw/` by the committed scripts
+- [ ] Every number traced to its raw files; missing or invalid runs repeated or reported
+- [ ] Limitations written down: one participant, no cooler, no UPS, no thermometer
+- [ ] Comparison with the papers in `literatura.md`, using verified figures only
+
 ## M10 Thesis text, final bibliography, defence, intervals 13-16 (writing starts from M3)
+- [ ] Faculty requirements checked: template, LaTeX, length, language, deadlines, originality check, rules on AI use
+- [ ] Chapters: introduction, literature, design, implementation, evaluation, conclusions
+- [ ] Every source verified; every number checked by thesis-reviewer
+- [ ] Draft to the advisor; corrections
+- [ ] README and docs match the final system; the installation steps work on a clean Pi
+- [ ] Presentation, demo and a recorded backup of the demo
+- [ ] Final hand-in
 
 If time runs short, cut the FP16/INT8 comparison first.
 
@@ -61,6 +154,10 @@ If time runs short, cut the FP16/INT8 comparison first.
 - [ ] evaluare.md: O1 pass criterion and Scenario B without active cooling; ambient temperature without a thermometer
 - [ ] README.md: SHT4x and Active Cooler mentions; OS release after the M1 check
 - [ ] Ask the advisor about O6, O1 without UPS, sensor and active cooling, and the O5 transport change before editing
+
+## Planning
+- [ ] ADRs for decisions already taken: `scope-objectives` (after the advisor answers), `repo-layout`, `code-license`
+- [ ] Fill in `docs/plan-bilunar.md` (dates, tasks, evidence); it is empty, and its intervals do not match the ones used here
 
 ## Maintenance
 - [ ] Verify Paper 10 (Sacchetto): the latency figures are unverified

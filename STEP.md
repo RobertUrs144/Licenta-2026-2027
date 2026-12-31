@@ -81,3 +81,4 @@ These replace the Firebase, UPS and pan-tilt parts of `plan-claude-code-thesis-e
 - 2026-12-30: 30 s camera run passed. Models converted; during conversion the Pi reported its soft temperature limit (get_throttled 0x80000)
 - 2026-12-30: M2 benchmark, analysis scripts and tests written and reviewed; scene changed from a printed photo to a photo on a screen
 - 2026-12-31: AGPL-3.0 license added; PC setup done, M0 complete
+- 2026-12-31: detailed steps for M3 to M10 and an early voice delay test (M1b) added to STATUS.md
