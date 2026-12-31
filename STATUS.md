@@ -40,8 +40,9 @@ Every milestone follows the 9 steps in `CLAUDE.md`: questions, ADRs, code, tests
 - [x] Benchmark design approved; detector code for both runtimes
 - [x] Models converted to ONNX and NCNN; correctness check against the original model passed
 - [x] Benchmark and analysis scripts with tests
-- [ ] Trial run, then the full series of 24 runs and the analysis; I run them on the Pi
-- [ ] I decide on the 15 FPS target, the runtime and the input size; the detector ADR becomes Accepted
+- [x] Trial run, then the full series of 24 runs and the analysis; I run them on the Pi (`m2-a`, all 24 valid)
+- [x] Decided: 15 FPS target kept, NCNN at 320x256 until M3; detector ADR accepted
+
 ## M1b Early voice delay test (O3), after the microphone and amplifier are connected
 From the risk list in `proiect.md`. It is a feasibility check, not a thesis result.
 - [ ] Choose the software echo cancellation (ADR `audio-hardware-i2s-or-usb`)
@@ -64,6 +65,7 @@ Measure
 - [ ] UR Fall: frame-level precision, recall and F1; event-level sensitivity and specificity; detection delay
 - [ ] 50 local scenarios performed by me: falls forward, backward, sideways and from a chair; non-falls (sitting quickly, bending, lying down on purpose)
 - [ ] False alarms per day (recording length to be decided)
+- [ ] Accuracy at 320x256 compared with 416x320; final input size decided
 - [ ] FP32 / FP16 / INT8: accuracy and FPS (first to cut)
 - [ ] O6: tracking result, CPU cost, effect on detection
 - [ ] Thesis: start the chapter on detection

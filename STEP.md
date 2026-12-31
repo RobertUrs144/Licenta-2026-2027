@@ -1,13 +1,13 @@
 # STEP
 
 ## Doing
-M2, detector benchmark: code, tests and model check done; the measurements wait for my runs on the Pi
+Nothing in progress. M1 waits for the parts
 
 ## Done last
-M1 camera capture (30 s run passed); M2 models converted and checked against the original model
+M2 detector benchmark: NCNN at 320x256 chosen as the working setting
 
 ## Next
-M2 trial, series and analysis, then I choose the runtime and input size; the rest of M1 when the parts are connected
+M3: questions and ADRs (dataset, metrics, local scenarios). M1 parts and the early voice test (M1b) when the parts arrive
 
 ## Blockers
 - Advisor's opinion on O6, O1 without UPS, sensor and active cooling, and the O5 transport change
@@ -18,13 +18,9 @@ M2 trial, series and analysis, then I choose the runtime and input size; the res
 - [x] M1 camera check: detection and Picamera2 capture passed
 - [x] `venv/bin/python src/edge/main.py --verify-hardware; echo "exit=$?"` (passed 2026-12-31, field of view included)
 - [x] `timeout -s TERM 30 venv/bin/python src/edge/main.py; echo "exit=$?"` (124 expected, with "camera closed" in the log)
-- [ ] M2, after the commit. First fix the scene, reboot, then close the browser and Claude Code:
-  - [x] `venv/bin/python eval/scripts/bench_detector.py eval/scenarios/m2-detector.toml --trial` (works; the 65 C start limit stays)
-  - [ ] `venv/bin/python eval/scripts/bench_detector.py eval/scenarios/m2-detector.toml --series m2-a` (repeat the same command if it stops)
-  - [ ] `venv/bin/python eval/scripts/analyze_detector.py --series m2-a`
+- [x] M2: trial, series `m2-a` (24 of 24 runs valid) and analysis
 
 ### When the parts arrive (one part at a time, power off while wiring)
-Wait until the M2 series is complete: boot settings, edits to `config.toml` and commits all break a running series.
 - [ ] Pin plan checked with Claude first
 - [ ] `sudo raspi-config nonint do_i2c 0` and `echo "dtoverlay=googlevoicehat-soundcard" | sudo tee -a /boot/firmware/config.txt`, then reboot
 - [ ] `arecord -l; aplay -l; i2cdetect -y 1`, then set the audio device in `config.toml`
@@ -32,7 +28,7 @@ Wait until the M2 series is complete: boot settings, edits to `config.toml` and 
 - [ ] After each passed test: `enabled = true` in `config.toml`, take the part out of `test_shipped_config_has_the_part_disabled`, then `--verify-hardware`
 
 ## Open questions
-- Without a cooler: can O1 still require no throttling?
+- Without a cooler: can O1 still require no throttling? In `m2-a` every 60 s run was slowed down by heat (up to 90.8 C). Reconsider a cooler?
 - No room thermometer: evaluare.md requires ambient conditions for every run
 - Which software echo cancellation for INMP441 + MAX98357A, and at what CPU cost?
 - O6 (pan-tilt): what is the metric and the target?
@@ -69,6 +65,7 @@ Answers I gave in the setup session. They become binding ADRs only after I appro
 | M2 input shape | Rectangular (4:3 plus padding), matching the 640x480 frames |
 | M2 scene | Photo of a person, full screen on a laptop or tablet (no sleep, fixed brightness), constant lighting |
 | M2 benchmark | Pretrained YOLOv8n detector, FP32, ONNX Runtime and NCNN, inputs 640/480/416/320, 3 runs of 60 s each; FP16/INT8 in M3 |
+| Detector after M2 | NCNN, FP32, 320x256 until M3; then compared with 416x320 on accuracy |
 | Model conversion | On the Pi, in an environment separate from the edge venv |
 | Audio parts | INMP441 microphone + MAX98357A amplifier (I2S) |
 | Part failure at startup | Continue without the part, log it, red LED. The camera still exits with code 3 |
@@ -95,3 +92,4 @@ These replace the Firebase, UPS and pan-tilt parts of `plan-claude-code-thesis-e
 - 2026-12-31: detailed steps for M3 to M10 and an early voice delay test (M1b) added to STATUS.md
 - 2026-12-31: local parts design approved (`adr/edge/local-parts.md`); code written before the parts arrive, all parts disabled
 - 2026-12-31: camera check passed; benchmark trial ran without errors (nothing stored). Claude Code was open, so its figures are not used
+- 2027-01-01: M2 series `m2-a` complete and analysed; NCNN at 320x256 approved as the working choice

@@ -1,0 +1,1274 @@
+{
+ "series": "m2-a",
+ "note": "Detector alone, short runs: this is not the O2 acceptance result.",
+ "target": {
+  "fps": 15,
+  "window_share": 0.95
+ },
+ "setup": {
+  "cooling": "none",
+  "power_supply": "official 27 W",
+  "scene": "photo of a person shown full screen on a laptop or tablet, constant lighting"
+ },
+ "measured_commit": "ef4c9bd6c1a7a88bfdfa09ab4a58d50eda12548d",
+ "missing_runs": [],
+ "excluded_runs": [],
+ "runs": [
+  {
+   "run_id": "20261231T211031Z_m2-a_ncnn-640_r1",
+   "runtime": "ncnn",
+   "size": 640,
+   "repetition": 1,
+   "frames": 383,
+   "fps_mean": 6.383333333333334,
+   "fps_min_window": 5,
+   "share_windows_at_target": 0.0,
+   "meets_target_under_m2_conditions": false,
+   "capture_rate": 29.997422629473743,
+   "camera_limited": false,
+   "skipped_frames": 1416,
+   "read": {
+    "median_ms": 0.956885,
+    "p95_ms": 1.1819532
+   },
+   "preprocess": {
+    "median_ms": 7.619392,
+    "p95_ms": 8.7393853
+   },
+   "inference": {
+    "median_ms": 147.113835,
+    "p95_ms": 161.62666539999998
+   },
+   "postprocess": {
+    "median_ms": 0.340406,
+    "p95_ms": 0.45421979999999984
+   },
+   "processing": {
+    "median_ms": 155.302463,
+    "p95_ms": 169.1936469
+   },
+   "frame_age_at_completion": {
+    "median_ms": 193.086784,
+    "p95_ms": 212.1022753
+   },
+   "frames_with_person": 383,
+   "candidates_median": 10,
+   "temp_start_c": 65.0,
+   "temp_max_c": 85.9,
+   "clock_median_mhz": 1500.0,
+   "clock_min_mhz": 1500,
+   "heat_samples": 58,
+   "slowed_down_samples": 58,
+   "slowed_down": true,
+   "slowed_down_before_run": true,
+   "power_check_failed": false,
+   "other_cpu_after_percent": 0.3,
+   "other_cpu_too_high": false
+  },
+  {
+   "run_id": "20261231T213552Z_m2-a_ncnn-640_r2",
+   "runtime": "ncnn",
+   "size": 640,
+   "repetition": 2,
+   "frames": 385,
+   "fps_mean": 6.416666666666667,
+   "fps_min_window": 6,
+   "share_windows_at_target": 0.0,
+   "meets_target_under_m2_conditions": false,
+   "capture_rate": 29.99970469564428,
+   "camera_limited": false,
+   "skipped_frames": 1409,
+   "read": {
+    "median_ms": 0.959262,
+    "p95_ms": 1.1901438
+   },
+   "preprocess": {
+    "median_ms": 7.648278,
+    "p95_ms": 8.6976248
+   },
+   "inference": {
+    "median_ms": 146.891593,
+    "p95_ms": 157.56872819999995
+   },
+   "postprocess": {
+    "median_ms": 0.34288,
+    "p95_ms": 0.43153639999999993
+   },
+   "processing": {
+    "median_ms": 155.197859,
+    "p95_ms": 165.45173299999996
+   },
+   "frame_age_at_completion": {
+    "median_ms": 191.059597,
+    "p95_ms": 210.5653776
+   },
+   "frames_with_person": 385,
+   "candidates_median": 10,
+   "temp_start_c": 65.0,
+   "temp_max_c": 88.1,
+   "clock_median_mhz": 1500,
+   "clock_min_mhz": 1500,
+   "heat_samples": 59,
+   "slowed_down_samples": 59,
+   "slowed_down": true,
+   "slowed_down_before_run": true,
+   "power_check_failed": false,
+   "other_cpu_after_percent": 0.0,
+   "other_cpu_too_high": false
+  },
+  {
+   "run_id": "20261231T214609Z_m2-a_ncnn-640_r3",
+   "runtime": "ncnn",
+   "size": 640,
+   "repetition": 3,
+   "frames": 382,
+   "fps_mean": 6.366666666666666,
+   "fps_min_window": 5,
+   "share_windows_at_target": 0.0,
+   "meets_target_under_m2_conditions": false,
+   "capture_rate": 29.9979854195745,
+   "camera_limited": false,
+   "skipped_frames": 1416,
+   "read": {
+    "median_ms": 0.9562090000000001,
+    "p95_ms": 1.1710612500000002
+   },
+   "preprocess": {
+    "median_ms": 7.6609675,
+    "p95_ms": 8.6915438
+   },
+   "inference": {
+    "median_ms": 147.690289,
+    "p95_ms": 161.22677815
+   },
+   "postprocess": {
+    "median_ms": 0.340603,
+    "p95_ms": 0.4299429999999999
+   },
+   "processing": {
+    "median_ms": 155.8250615,
+    "p95_ms": 169.27614114999997
+   },
+   "frame_age_at_completion": {
+    "median_ms": 191.941976,
+    "p95_ms": 211.33469895
+   },
+   "frames_with_person": 382,
+   "candidates_median": 10.0,
+   "temp_start_c": 65.0,
+   "temp_max_c": 87.55,
+   "clock_median_mhz": 1500.0,
+   "clock_min_mhz": 1500,
+   "heat_samples": 58,
+   "slowed_down_samples": 58,
+   "slowed_down": true,
+   "slowed_down_before_run": true,
+   "power_check_failed": false,
+   "other_cpu_after_percent": 0.0,
+   "other_cpu_too_high": false
+  },
+  {
+   "run_id": "20261231T210740Z_m2-a_ncnn-480_r1",
+   "runtime": "ncnn",
+   "size": 480,
+   "repetition": 1,
+   "frames": 647,
+   "fps_mean": 10.783333333333333,
+   "fps_min_window": 10,
+   "share_windows_at_target": 0.0,
+   "meets_target_under_m2_conditions": false,
+   "capture_rate": 29.997565601458962,
+   "camera_limited": false,
+   "skipped_frames": 1151,
+   "read": {
+    "median_ms": 0.98877,
+    "p95_ms": 1.2139815999999999
+   },
+   "preprocess": {
+    "median_ms": 7.466732,
+    "p95_ms": 8.228195799999998
+   },
+   "inference": {
+    "median_ms": 83.981927,
+    "p95_ms": 94.925554
+   },
+   "postprocess": {
+    "median_ms": 0.319479,
+    "p95_ms": 0.43975149999999996
+   },
+   "processing": {
+    "median_ms": 91.66625,
+    "p95_ms": 102.93408249999999
+   },
+   "frame_age_at_completion": {
+    "median_ms": 128.163861,
+    "p95_ms": 147.639266
+   },
+   "frames_with_person": 508,
+   "candidates_median": 8,
+   "temp_start_c": 65.0,
+   "temp_max_c": 87.0,
+   "clock_median_mhz": 1500.0,
+   "clock_min_mhz": 1500,
+   "heat_samples": 58,
+   "slowed_down_samples": 58,
+   "slowed_down": true,
+   "slowed_down_before_run": true,
+   "power_check_failed": false,
+   "other_cpu_after_percent": 0.0,
+   "other_cpu_too_high": false
+  },
+  {
+   "run_id": "20261231T211935Z_m2-a_ncnn-480_r2",
+   "runtime": "ncnn",
+   "size": 480,
+   "repetition": 2,
+   "frames": 647,
+   "fps_mean": 10.783333333333333,
+   "fps_min_window": 10,
+   "share_windows_at_target": 0.0,
+   "meets_target_under_m2_conditions": false,
+   "capture_rate": 29.997295736277533,
+   "camera_limited": false,
+   "skipped_frames": 1152,
+   "read": {
+    "median_ms": 0.9865,
+    "p95_ms": 1.2317755999999997
+   },
+   "preprocess": {
+    "median_ms": 7.449944,
+    "p95_ms": 8.083616
+   },
+   "inference": {
+    "median_ms": 84.036344,
+    "p95_ms": 95.4647688
+   },
+   "postprocess": {
+    "median_ms": 0.321722,
+    "p95_ms": 0.44230389999999997
+   },
+   "processing": {
+    "median_ms": 91.679346,
+    "p95_ms": 103.30708059999999
+   },
+   "frame_age_at_completion": {
+    "median_ms": 128.072272,
+    "p95_ms": 146.82837239999998
+   },
+   "frames_with_person": 647,
+   "candidates_median": 9,
+   "temp_start_c": 63.9,
+   "temp_max_c": 87.0,
+   "clock_median_mhz": 1500,
+   "clock_min_mhz": 1500,
+   "heat_samples": 59,
+   "slowed_down_samples": 59,
+   "slowed_down": true,
+   "slowed_down_before_run": true,
+   "power_check_failed": false,
+   "other_cpu_after_percent": 0.0,
+   "other_cpu_too_high": false
+  },
+  {
+   "run_id": "20261231T215702Z_m2-a_ncnn-480_r3",
+   "runtime": "ncnn",
+   "size": 480,
+   "repetition": 3,
+   "frames": 646,
+   "fps_mean": 10.766666666666667,
+   "fps_min_window": 10,
+   "share_windows_at_target": 0.0,
+   "meets_target_under_m2_conditions": false,
+   "capture_rate": 29.997835309410792,
+   "camera_limited": false,
+   "skipped_frames": 1152,
+   "read": {
+    "median_ms": 0.9877225000000001,
+    "p95_ms": 1.2306165
+   },
+   "preprocess": {
+    "median_ms": 7.453723999999999,
+    "p95_ms": 8.23424675
+   },
+   "inference": {
+    "median_ms": 84.1068405,
+    "p95_ms": 96.2281115
+   },
+   "postprocess": {
+    "median_ms": 0.32034549999999995,
+    "p95_ms": 0.44211725
+   },
+   "processing": {
+    "median_ms": 91.8587545,
+    "p95_ms": 103.9066855
+   },
+   "frame_age_at_completion": {
+    "median_ms": 129.0180215,
+    "p95_ms": 146.318952
+   },
+   "frames_with_person": 646,
+   "candidates_median": 9.0,
+   "temp_start_c": 65.0,
+   "temp_max_c": 87.0,
+   "clock_median_mhz": 1500,
+   "clock_min_mhz": 1500,
+   "heat_samples": 59,
+   "slowed_down_samples": 59,
+   "slowed_down": true,
+   "slowed_down_before_run": true,
+   "power_check_failed": false,
+   "other_cpu_after_percent": 0.0,
+   "other_cpu_too_high": false
+  },
+  {
+   "run_id": "20261231T205737Z_m2-a_ncnn-416_r1",
+   "runtime": "ncnn",
+   "size": 416,
+   "repetition": 1,
+   "frames": 895,
+   "fps_mean": 14.916666666666666,
+   "fps_min_window": 13,
+   "share_windows_at_target": 0.7,
+   "meets_target_under_m2_conditions": false,
+   "capture_rate": 29.997794594210344,
+   "camera_limited": false,
+   "skipped_frames": 903,
+   "read": {
+    "median_ms": 0.885159,
+    "p95_ms": 1.2082066
+   },
+   "preprocess": {
+    "median_ms": 4.121949,
+    "p95_ms": 5.610988999999999
+   },
+   "inference": {
+    "median_ms": 59.415612,
+    "p95_ms": 69.2848053
+   },
+   "postprocess": {
+    "median_ms": 0.291472,
+    "p95_ms": 0.41085710000000003
+   },
+   "processing": {
+    "median_ms": 63.922892,
+    "p95_ms": 74.30167349999999
+   },
+   "frame_age_at_completion": {
+    "median_ms": 104.38965,
+    "p95_ms": 122.6709443
+   },
+   "frames_with_person": 895,
+   "candidates_median": 11,
+   "temp_start_c": 56.75,
+   "temp_max_c": 85.35,
+   "clock_median_mhz": 2146.0,
+   "clock_min_mhz": 1500,
+   "heat_samples": 58,
+   "slowed_down_samples": 48,
+   "slowed_down": true,
+   "slowed_down_before_run": true,
+   "power_check_failed": false,
+   "other_cpu_after_percent": 0.0,
+   "other_cpu_too_high": false
+  },
+  {
+   "run_id": "20261231T213915Z_m2-a_ncnn-416_r2",
+   "runtime": "ncnn",
+   "size": 416,
+   "repetition": 2,
+   "frames": 835,
+   "fps_mean": 13.916666666666666,
+   "fps_min_window": 13,
+   "share_windows_at_target": 0.13333333333333333,
+   "meets_target_under_m2_conditions": false,
+   "capture_rate": 29.998673347484186,
+   "camera_limited": false,
+   "skipped_frames": 964,
+   "read": {
+    "median_ms": 1.015676,
+    "p95_ms": 1.2694465000000001
+   },
+   "preprocess": {
+    "median_ms": 5.479799,
+    "p95_ms": 5.978399
+   },
+   "inference": {
+    "median_ms": 65.06624,
+    "p95_ms": 75.7718543
+   },
+   "postprocess": {
+    "median_ms": 0.318745,
+    "p95_ms": 0.4185785999999996
+   },
+   "processing": {
+    "median_ms": 70.905657,
+    "p95_ms": 81.530282
+   },
+   "frame_age_at_completion": {
+    "median_ms": 109.893803,
+    "p95_ms": 126.81853079999999
+   },
+   "frames_with_person": 835,
+   "candidates_median": 10,
+   "temp_start_c": 65.0,
+   "temp_max_c": 87.0,
+   "clock_median_mhz": 1500,
+   "clock_min_mhz": 1500,
+   "heat_samples": 59,
+   "slowed_down_samples": 59,
+   "slowed_down": true,
+   "slowed_down_before_run": true,
+   "power_check_failed": false,
+   "other_cpu_after_percent": 0.0,
+   "other_cpu_too_high": false
+  },
+  {
+   "run_id": "20261231T215359Z_m2-a_ncnn-416_r3",
+   "runtime": "ncnn",
+   "size": 416,
+   "repetition": 3,
+   "frames": 837,
+   "fps_mean": 13.95,
+   "fps_min_window": 13,
+   "share_windows_at_target": 0.15,
+   "meets_target_under_m2_conditions": false,
+   "capture_rate": 29.997860441811426,
+   "camera_limited": false,
+   "skipped_frames": 962,
+   "read": {
+    "median_ms": 1.020629,
+    "p95_ms": 1.2967014
+   },
+   "preprocess": {
+    "median_ms": 5.491229,
+    "p95_ms": 6.0005716
+   },
+   "inference": {
+    "median_ms": 64.970075,
+    "p95_ms": 74.3379782
+   },
+   "postprocess": {
+    "median_ms": 0.319254,
+    "p95_ms": 0.41239579999999987
+   },
+   "processing": {
+    "median_ms": 70.798529,
+    "p95_ms": 80.08597879999999
+   },
+   "frame_age_at_completion": {
+    "median_ms": 109.952945,
+    "p95_ms": 127.54851699999999
+   },
+   "frames_with_person": 837,
+   "candidates_median": 10,
+   "temp_start_c": 65.0,
+   "temp_max_c": 87.0,
+   "clock_median_mhz": 1500.0,
+   "clock_min_mhz": 1500,
+   "heat_samples": 58,
+   "slowed_down_samples": 58,
+   "slowed_down": true,
+   "slowed_down_before_run": true,
+   "power_check_failed": false,
+   "other_cpu_after_percent": 0.1,
+   "other_cpu_too_high": false
+  },
+  {
+   "run_id": "20261231T205958Z_m2-a_ncnn-320_r1",
+   "runtime": "ncnn",
+   "size": 320,
+   "repetition": 1,
+   "frames": 1437,
+   "fps_mean": 23.95,
+   "fps_min_window": 22,
+   "share_windows_at_target": 1.0,
+   "meets_target_under_m2_conditions": true,
+   "capture_rate": 29.995201769226163,
+   "camera_limited": false,
+   "skipped_frames": 361,
+   "read": {
+    "median_ms": 1.002777,
+    "p95_ms": 1.2315404
+   },
+   "preprocess": {
+    "median_ms": 2.434559,
+    "p95_ms": 2.646103
+   },
+   "inference": {
+    "median_ms": 38.357939,
+    "p95_ms": 46.0934586
+   },
+   "postprocess": {
+    "median_ms": 0.305113,
+    "p95_ms": 0.38337220000000005
+   },
+   "processing": {
+    "median_ms": 40.977028,
+    "p95_ms": 48.8025708
+   },
+   "frame_age_at_completion": {
+    "median_ms": 79.502388,
+    "p95_ms": 97.1963184
+   },
+   "frames_with_person": 1437,
+   "candidates_median": 10,
+   "temp_start_c": 62.8,
+   "temp_max_c": 86.45,
+   "clock_median_mhz": 1500.0,
+   "clock_min_mhz": 1500,
+   "heat_samples": 58,
+   "slowed_down_samples": 57,
+   "slowed_down": true,
+   "slowed_down_before_run": true,
+   "power_check_failed": false,
+   "other_cpu_after_percent": 0.0,
+   "other_cpu_too_high": false
+  },
+  {
+   "run_id": "20261231T214248Z_m2-a_ncnn-320_r2",
+   "runtime": "ncnn",
+   "size": 320,
+   "repetition": 2,
+   "frames": 1369,
+   "fps_mean": 22.816666666666666,
+   "fps_min_window": 19,
+   "share_windows_at_target": 1.0,
+   "meets_target_under_m2_conditions": true,
+   "capture_rate": 29.99819426887335,
+   "camera_limited": false,
+   "skipped_frames": 430,
+   "read": {
+    "median_ms": 1.01071,
+    "p95_ms": 1.2492434
+   },
+   "preprocess": {
+    "median_ms": 2.418019,
+    "p95_ms": 2.6352334
+   },
+   "inference": {
+    "median_ms": 38.92467,
+    "p95_ms": 50.2357028
+   },
+   "postprocess": {
+    "median_ms": 0.308139,
+    "p95_ms": 0.4684891999999988
+   },
+   "processing": {
+    "median_ms": 41.695624,
+    "p95_ms": 53.055098599999994
+   },
+   "frame_age_at_completion": {
+    "median_ms": 81.276907,
+    "p95_ms": 98.65013479999999
+   },
+   "frames_with_person": 1369,
+   "candidates_median": 10,
+   "temp_start_c": 65.0,
+   "temp_max_c": 87.0,
+   "clock_median_mhz": 1500.0,
+   "clock_min_mhz": 1500,
+   "heat_samples": 58,
+   "slowed_down_samples": 58,
+   "slowed_down": true,
+   "slowed_down_before_run": true,
+   "power_check_failed": false,
+   "other_cpu_after_percent": 0.1,
+   "other_cpu_too_high": false
+  },
+  {
+   "run_id": "20261231T215024Z_m2-a_ncnn-320_r3",
+   "runtime": "ncnn",
+   "size": 320,
+   "repetition": 3,
+   "frames": 1363,
+   "fps_mean": 22.716666666666665,
+   "fps_min_window": 19,
+   "share_windows_at_target": 1.0,
+   "meets_target_under_m2_conditions": true,
+   "capture_rate": 29.99789147189977,
+   "camera_limited": false,
+   "skipped_frames": 436,
+   "read": {
+    "median_ms": 1.018035,
+    "p95_ms": 1.2591094999999999
+   },
+   "preprocess": {
+    "median_ms": 2.447487,
+    "p95_ms": 2.6744519
+   },
+   "inference": {
+    "median_ms": 38.986777,
+    "p95_ms": 50.668419199999995
+   },
+   "postprocess": {
+    "median_ms": 0.307272,
+    "p95_ms": 0.4111531999999998
+   },
+   "processing": {
+    "median_ms": 41.767928,
+    "p95_ms": 53.42719359999998
+   },
+   "frame_age_at_completion": {
+    "median_ms": 81.127279,
+    "p95_ms": 98.48895
+   },
+   "frames_with_person": 1363,
+   "candidates_median": 10,
+   "temp_start_c": 65.0,
+   "temp_max_c": 87.55,
+   "clock_median_mhz": 1500,
+   "clock_min_mhz": 1500,
+   "heat_samples": 59,
+   "slowed_down_samples": 59,
+   "slowed_down": true,
+   "slowed_down_before_run": true,
+   "power_check_failed": false,
+   "other_cpu_after_percent": 0.0,
+   "other_cpu_too_high": false
+  },
+  {
+   "run_id": "20261231T210458Z_m2-a_onnx-640_r1",
+   "runtime": "onnx",
+   "size": 640,
+   "repetition": 1,
+   "frames": 355,
+   "fps_mean": 5.916666666666667,
+   "fps_min_window": 5,
+   "share_windows_at_target": 0.0,
+   "meets_target_under_m2_conditions": false,
+   "capture_rate": 29.997035596911648,
+   "camera_limited": false,
+   "skipped_frames": 1444,
+   "read": {
+    "median_ms": 1.091232,
+    "p95_ms": 1.3365407
+   },
+   "preprocess": {
+    "median_ms": 7.660654,
+    "p95_ms": 9.1444145
+   },
+   "inference": {
+    "median_ms": 160.558616,
+    "p95_ms": 164.4568985
+   },
+   "postprocess": {
+    "median_ms": 0.353614,
+    "p95_ms": 0.4265622
+   },
+   "processing": {
+    "median_ms": 168.838037,
+    "p95_ms": 172.7072943
+   },
+   "frame_age_at_completion": {
+    "median_ms": 203.946069,
+    "p95_ms": 221.9684676
+   },
+   "frames_with_person": 355,
+   "candidates_median": 10,
+   "temp_start_c": 64.45,
+   "temp_max_c": 90.3,
+   "clock_median_mhz": 1500.0,
+   "clock_min_mhz": 1000,
+   "heat_samples": 58,
+   "slowed_down_samples": 58,
+   "slowed_down": true,
+   "slowed_down_before_run": true,
+   "power_check_failed": false,
+   "other_cpu_after_percent": 0.0,
+   "other_cpu_too_high": false
+  },
+  {
+   "run_id": "20261231T212600Z_m2-a_onnx-640_r2",
+   "runtime": "onnx",
+   "size": 640,
+   "repetition": 2,
+   "frames": 350,
+   "fps_mean": 5.833333333333333,
+   "fps_min_window": 5,
+   "share_windows_at_target": 0.0,
+   "meets_target_under_m2_conditions": false,
+   "capture_rate": 29.99727110252332,
+   "camera_limited": false,
+   "skipped_frames": 1445,
+   "read": {
+    "median_ms": 1.0979074999999998,
+    "p95_ms": 1.3786903000000001
+   },
+   "preprocess": {
+    "median_ms": 7.6136415,
+    "p95_ms": 9.240141
+   },
+   "inference": {
+    "median_ms": 160.52588,
+    "p95_ms": 181.59930345
+   },
+   "postprocess": {
+    "median_ms": 0.350315,
+    "p95_ms": 0.46287320000000004
+   },
+   "processing": {
+    "median_ms": 168.880976,
+    "p95_ms": 190.37979835000002
+   },
+   "frame_age_at_completion": {
+    "median_ms": 206.6267545,
+    "p95_ms": 226.1021807
+   },
+   "frames_with_person": 350,
+   "candidates_median": 10.0,
+   "temp_start_c": 64.45,
+   "temp_max_c": 90.3,
+   "clock_median_mhz": 1500.0,
+   "clock_min_mhz": 1000,
+   "heat_samples": 58,
+   "slowed_down_samples": 58,
+   "slowed_down": true,
+   "slowed_down_before_run": true,
+   "power_check_failed": false,
+   "other_cpu_after_percent": 0.0,
+   "other_cpu_too_high": false
+  },
+  {
+   "run_id": "20261231T220319Z_m2-a_onnx-640_r3",
+   "runtime": "onnx",
+   "size": 640,
+   "repetition": 3,
+   "frames": 351,
+   "fps_mean": 5.85,
+   "fps_min_window": 5,
+   "share_windows_at_target": 0.0,
+   "meets_target_under_m2_conditions": false,
+   "capture_rate": 29.99781032743163,
+   "camera_limited": false,
+   "skipped_frames": 1444,
+   "read": {
+    "median_ms": 1.114832,
+    "p95_ms": 1.4009285
+   },
+   "preprocess": {
+    "median_ms": 7.661084,
+    "p95_ms": 9.334433
+   },
+   "inference": {
+    "median_ms": 160.081034,
+    "p95_ms": 182.5406585
+   },
+   "postprocess": {
+    "median_ms": 0.351808,
+    "p95_ms": 0.4533625
+   },
+   "processing": {
+    "median_ms": 168.334127,
+    "p95_ms": 192.11195750000002
+   },
+   "frame_age_at_completion": {
+    "median_ms": 204.935862,
+    "p95_ms": 225.26351649999998
+   },
+   "frames_with_person": 351,
+   "candidates_median": 10,
+   "temp_start_c": 65.0,
+   "temp_max_c": 89.75,
+   "clock_median_mhz": 1500.0,
+   "clock_min_mhz": 1000,
+   "heat_samples": 58,
+   "slowed_down_samples": 58,
+   "slowed_down": true,
+   "slowed_down_before_run": true,
+   "power_check_failed": false,
+   "other_cpu_after_percent": 0.1,
+   "other_cpu_too_high": false
+  },
+  {
+   "run_id": "20261231T211616Z_m2-a_onnx-480_r1",
+   "runtime": "onnx",
+   "size": 480,
+   "repetition": 1,
+   "frames": 562,
+   "fps_mean": 9.366666666666667,
+   "fps_min_window": 8,
+   "share_windows_at_target": 0.0,
+   "meets_target_under_m2_conditions": false,
+   "capture_rate": 29.9973020831378,
+   "camera_limited": false,
+   "skipped_frames": 1234,
+   "read": {
+    "median_ms": 1.2057674999999999,
+    "p95_ms": 1.5816927499999998
+   },
+   "preprocess": {
+    "median_ms": 7.6248735,
+    "p95_ms": 9.30706465
+   },
+   "inference": {
+    "median_ms": 96.8774665,
+    "p95_ms": 101.52705825
+   },
+   "postprocess": {
+    "median_ms": 0.3433055,
+    "p95_ms": 0.6139291999999986
+   },
+   "processing": {
+    "median_ms": 104.984407,
+    "p95_ms": 110.15446339999998
+   },
+   "frame_age_at_completion": {
+    "median_ms": 140.257254,
+    "p95_ms": 157.23766715
+   },
+   "frames_with_person": 562,
+   "candidates_median": 8.0,
+   "temp_start_c": 64.45,
+   "temp_max_c": 90.3,
+   "clock_median_mhz": 1500.0,
+   "clock_min_mhz": 1000,
+   "heat_samples": 58,
+   "slowed_down_samples": 58,
+   "slowed_down": true,
+   "slowed_down_before_run": true,
+   "power_check_failed": false,
+   "other_cpu_after_percent": 0.0,
+   "other_cpu_too_high": false
+  },
+  {
+   "run_id": "20261231T212911Z_m2-a_onnx-480_r2",
+   "runtime": "onnx",
+   "size": 480,
+   "repetition": 2,
+   "frames": 561,
+   "fps_mean": 9.35,
+   "fps_min_window": 8,
+   "share_windows_at_target": 0.0,
+   "meets_target_under_m2_conditions": false,
+   "capture_rate": 29.997259113314463,
+   "camera_limited": false,
+   "skipped_frames": 1236,
+   "read": {
+    "median_ms": 1.216093,
+    "p95_ms": 1.698982
+   },
+   "preprocess": {
+    "median_ms": 7.653041,
+    "p95_ms": 9.342411
+   },
+   "inference": {
+    "median_ms": 96.407947,
+    "p95_ms": 109.347046
+   },
+   "postprocess": {
+    "median_ms": 0.343463,
+    "p95_ms": 0.576148
+   },
+   "processing": {
+    "median_ms": 104.564618,
+    "p95_ms": 118.351013
+   },
+   "frame_age_at_completion": {
+    "median_ms": 140.070252,
+    "p95_ms": 157.773993
+   },
+   "frames_with_person": 561,
+   "candidates_median": 9,
+   "temp_start_c": 65.0,
+   "temp_max_c": 90.3,
+   "clock_median_mhz": 1500.0,
+   "clock_min_mhz": 1000,
+   "heat_samples": 58,
+   "slowed_down_samples": 58,
+   "slowed_down": true,
+   "slowed_down_before_run": true,
+   "power_check_failed": false,
+   "other_cpu_after_percent": 0.0,
+   "other_cpu_too_high": false
+  },
+  {
+   "run_id": "20261231T220957Z_m2-a_onnx-480_r3",
+   "runtime": "onnx",
+   "size": 480,
+   "repetition": 3,
+   "frames": 567,
+   "fps_mean": 9.45,
+   "fps_min_window": 8,
+   "share_windows_at_target": 0.0,
+   "meets_target_under_m2_conditions": false,
+   "capture_rate": 29.997808470199935,
+   "camera_limited": false,
+   "skipped_frames": 1229,
+   "read": {
+    "median_ms": 1.198886,
+    "p95_ms": 1.5148711999999986
+   },
+   "preprocess": {
+    "median_ms": 7.6154,
+    "p95_ms": 9.097976899999995
+   },
+   "inference": {
+    "median_ms": 96.647984,
+    "p95_ms": 100.1142776
+   },
+   "postprocess": {
+    "median_ms": 0.341549,
+    "p95_ms": 0.43979569999999907
+   },
+   "processing": {
+    "median_ms": 104.760876,
+    "p95_ms": 108.5294406
+   },
+   "frame_age_at_completion": {
+    "median_ms": 139.732729,
+    "p95_ms": 156.0969116
+   },
+   "frames_with_person": 567,
+   "candidates_median": 9,
+   "temp_start_c": 65.0,
+   "temp_max_c": 89.75,
+   "clock_median_mhz": 1500.0,
+   "clock_min_mhz": 1000,
+   "heat_samples": 58,
+   "slowed_down_samples": 58,
+   "slowed_down": true,
+   "slowed_down_before_run": true,
+   "power_check_failed": false,
+   "other_cpu_after_percent": 0.0,
+   "other_cpu_too_high": false
+  },
+  {
+   "run_id": "20261231T211310Z_m2-a_onnx-416_r1",
+   "runtime": "onnx",
+   "size": 416,
+   "repetition": 1,
+   "frames": 748,
+   "fps_mean": 12.466666666666667,
+   "fps_min_window": 11,
+   "share_windows_at_target": 0.0,
+   "meets_target_under_m2_conditions": false,
+   "capture_rate": 29.997337861671706,
+   "camera_limited": false,
+   "skipped_frames": 1049,
+   "read": {
+    "median_ms": 1.21909,
+    "p95_ms": 1.6070592
+   },
+   "preprocess": {
+    "median_ms": 5.555294,
+    "p95_ms": 7.006164849999999
+   },
+   "inference": {
+    "median_ms": 72.02044649999999,
+    "p95_ms": 78.71552439999998
+   },
+   "postprocess": {
+    "median_ms": 0.338129,
+    "p95_ms": 0.4327511
+   },
+   "processing": {
+    "median_ms": 78.1399615,
+    "p95_ms": 86.34836
+   },
+   "frame_age_at_completion": {
+    "median_ms": 112.48157900000001,
+    "p95_ms": 129.82299964999999
+   },
+   "frames_with_person": 748,
+   "candidates_median": 10.0,
+   "temp_start_c": 65.0,
+   "temp_max_c": 89.75,
+   "clock_median_mhz": 1500.0,
+   "clock_min_mhz": 1000,
+   "heat_samples": 58,
+   "slowed_down_samples": 58,
+   "slowed_down": true,
+   "slowed_down_before_run": true,
+   "power_check_failed": false,
+   "other_cpu_after_percent": 0.0,
+   "other_cpu_too_high": false
+  },
+  {
+   "run_id": "20261231T212238Z_m2-a_onnx-416_r2",
+   "runtime": "onnx",
+   "size": 416,
+   "repetition": 2,
+   "frames": 753,
+   "fps_mean": 12.55,
+   "fps_min_window": 11,
+   "share_windows_at_target": 0.0,
+   "meets_target_under_m2_conditions": false,
+   "capture_rate": 29.997260495174597,
+   "camera_limited": false,
+   "skipped_frames": 1045,
+   "read": {
+    "median_ms": 1.180556,
+    "p95_ms": 1.4492672
+   },
+   "preprocess": {
+    "median_ms": 5.517038,
+    "p95_ms": 6.7854826
+   },
+   "inference": {
+    "median_ms": 71.763607,
+    "p95_ms": 76.85271599999999
+   },
+   "postprocess": {
+    "median_ms": 0.333074,
+    "p95_ms": 0.42469239999999997
+   },
+   "processing": {
+    "median_ms": 77.800479,
+    "p95_ms": 84.16848999999999
+   },
+   "frame_age_at_completion": {
+    "median_ms": 113.066953,
+    "p95_ms": 130.2609126
+   },
+   "frames_with_person": 753,
+   "candidates_median": 10,
+   "temp_start_c": 65.0,
+   "temp_max_c": 90.3,
+   "clock_median_mhz": 1500.0,
+   "clock_min_mhz": 1000,
+   "heat_samples": 58,
+   "slowed_down_samples": 58,
+   "slowed_down": true,
+   "slowed_down_before_run": true,
+   "power_check_failed": false,
+   "other_cpu_after_percent": 0.0,
+   "other_cpu_too_high": false
+  },
+  {
+   "run_id": "20261231T220636Z_m2-a_onnx-416_r3",
+   "runtime": "onnx",
+   "size": 416,
+   "repetition": 3,
+   "frames": 756,
+   "fps_mean": 12.6,
+   "fps_min_window": 11,
+   "share_windows_at_target": 0.0,
+   "meets_target_under_m2_conditions": false,
+   "capture_rate": 29.997796598370126,
+   "camera_limited": false,
+   "skipped_frames": 1042,
+   "read": {
+    "median_ms": 1.215163,
+    "p95_ms": 1.6507014999999998
+   },
+   "preprocess": {
+    "median_ms": 5.576316,
+    "p95_ms": 6.8434135000000005
+   },
+   "inference": {
+    "median_ms": 71.6288765,
+    "p95_ms": 75.99081699999999
+   },
+   "postprocess": {
+    "median_ms": 0.3338735,
+    "p95_ms": 0.44387624999999997
+   },
+   "processing": {
+    "median_ms": 77.7893485,
+    "p95_ms": 82.44642275
+   },
+   "frame_age_at_completion": {
+    "median_ms": 112.561906,
+    "p95_ms": 129.162682
+   },
+   "frames_with_person": 756,
+   "candidates_median": 10.0,
+   "temp_start_c": 65.0,
+   "temp_max_c": 90.3,
+   "clock_median_mhz": 1500.0,
+   "clock_min_mhz": 1000,
+   "heat_samples": 58,
+   "slowed_down_samples": 58,
+   "slowed_down": true,
+   "slowed_down_before_run": true,
+   "power_check_failed": false,
+   "other_cpu_after_percent": 0.0,
+   "other_cpu_too_high": false
+  },
+  {
+   "run_id": "20261231T210219Z_m2-a_onnx-320_r1",
+   "runtime": "onnx",
+   "size": 320,
+   "repetition": 1,
+   "frames": 1311,
+   "fps_mean": 21.85,
+   "fps_min_window": 21,
+   "share_windows_at_target": 1.0,
+   "meets_target_under_m2_conditions": true,
+   "capture_rate": 29.99657317946132,
+   "camera_limited": false,
+   "skipped_frames": 487,
+   "read": {
+    "median_ms": 1.191311,
+    "p95_ms": 1.5701635
+   },
+   "preprocess": {
+    "median_ms": 2.475211,
+    "p95_ms": 3.1769755
+   },
+   "inference": {
+    "median_ms": 41.720877,
+    "p95_ms": 44.13058
+   },
+   "postprocess": {
+    "median_ms": 0.322822,
+    "p95_ms": 0.4056775
+   },
+   "processing": {
+    "median_ms": 44.577733,
+    "p95_ms": 47.010941
+   },
+   "frame_age_at_completion": {
+    "median_ms": 78.297151,
+    "p95_ms": 94.96022
+   },
+   "frames_with_person": 1311,
+   "candidates_median": 10,
+   "temp_start_c": 65.0,
+   "temp_max_c": 88.65,
+   "clock_median_mhz": 1500,
+   "clock_min_mhz": 1500,
+   "heat_samples": 59,
+   "slowed_down_samples": 59,
+   "slowed_down": true,
+   "slowed_down_before_run": true,
+   "power_check_failed": false,
+   "other_cpu_after_percent": 0.0,
+   "other_cpu_too_high": false
+  },
+  {
+   "run_id": "20261231T213236Z_m2-a_onnx-320_r2",
+   "runtime": "onnx",
+   "size": 320,
+   "repetition": 2,
+   "frames": 1285,
+   "fps_mean": 21.416666666666668,
+   "fps_min_window": 19,
+   "share_windows_at_target": 1.0,
+   "meets_target_under_m2_conditions": true,
+   "capture_rate": 30.00145084880495,
+   "camera_limited": false,
+   "skipped_frames": 514,
+   "read": {
+    "median_ms": 1.196748,
+    "p95_ms": 1.6492401999999997
+   },
+   "preprocess": {
+    "median_ms": 2.466628,
+    "p95_ms": 3.4863214
+   },
+   "inference": {
+    "median_ms": 41.582962,
+    "p95_ms": 49.63099119999999
+   },
+   "postprocess": {
+    "median_ms": 0.323098,
+    "p95_ms": 0.42511499999999997
+   },
+   "processing": {
+    "median_ms": 44.501627,
+    "p95_ms": 53.14980259999998
+   },
+   "frame_age_at_completion": {
+    "median_ms": 79.946329,
+    "p95_ms": 95.7317042
+   },
+   "frames_with_person": 1285,
+   "candidates_median": 10,
+   "temp_start_c": 65.0,
+   "temp_max_c": 90.3,
+   "clock_median_mhz": 1500.0,
+   "clock_min_mhz": 1000,
+   "heat_samples": 58,
+   "slowed_down_samples": 58,
+   "slowed_down": true,
+   "slowed_down_before_run": true,
+   "power_check_failed": false,
+   "other_cpu_after_percent": 0.0,
+   "other_cpu_too_high": false
+  },
+  {
+   "run_id": "20261231T220012Z_m2-a_onnx-320_r3",
+   "runtime": "onnx",
+   "size": 320,
+   "repetition": 3,
+   "frames": 1300,
+   "fps_mean": 21.666666666666668,
+   "fps_min_window": 18,
+   "share_windows_at_target": 1.0,
+   "meets_target_under_m2_conditions": true,
+   "capture_rate": 29.997816399215612,
+   "camera_limited": false,
+   "skipped_frames": 499,
+   "read": {
+    "median_ms": 1.1671915,
+    "p95_ms": 1.4613218
+   },
+   "preprocess": {
+    "median_ms": 2.436039,
+    "p95_ms": 3.17468905
+   },
+   "inference": {
+    "median_ms": 41.4397195,
+    "p95_ms": 46.54257179999999
+   },
+   "postprocess": {
+    "median_ms": 0.323689,
+    "p95_ms": 0.41081259999999997
+   },
+   "processing": {
+    "median_ms": 44.2827695,
+    "p95_ms": 49.936027399999986
+   },
+   "frame_age_at_completion": {
+    "median_ms": 79.52765550000001,
+    "p95_ms": 94.62460575
+   },
+   "frames_with_person": 1300,
+   "candidates_median": 10.0,
+   "temp_start_c": 65.0,
+   "temp_max_c": 90.85,
+   "clock_median_mhz": 1500.0,
+   "clock_min_mhz": 1000,
+   "heat_samples": 58,
+   "slowed_down_samples": 58,
+   "slowed_down": true,
+   "slowed_down_before_run": true,
+   "power_check_failed": false,
+   "other_cpu_after_percent": 0.0,
+   "other_cpu_too_high": false
+  }
+ ],
+ "raw_files": {
+  "20261231T205737Z_m2-a_ncnn-416_r1.json": "4c309ac4c9890b50b56cd8983a5680cdc1ee5ad1b85e3b2ca141ec93b8ca3d5e",
+  "20261231T205958Z_m2-a_ncnn-320_r1.json": "82d57ac36f79e26b4a3e99f3f8e8aed1b0ea9439c2ca548296a8edd323c37e61",
+  "20261231T210219Z_m2-a_onnx-320_r1.json": "7d2d3eff232aeefdcd4700d3488b3a6d62606c835a2a0405e9a2816940833eea",
+  "20261231T210458Z_m2-a_onnx-640_r1.json": "2ce5a8306911490ff49f66cf926a962ebb70d51efeb25825ad7682627a66aad8",
+  "20261231T210740Z_m2-a_ncnn-480_r1.json": "f6332dd2795f016bfc1e44520758b97ddbc671d7a9056829bbef78c7551f511c",
+  "20261231T211031Z_m2-a_ncnn-640_r1.json": "a65f1606ac48a5337022a0d1b70dddd54036e8c2bf0833b36ea3f71c1b043ae4",
+  "20261231T211310Z_m2-a_onnx-416_r1.json": "56cdc40c0f2734c8c1c4aa6b28648cb80743d8dfbe7191394cb8c3b03732ca47",
+  "20261231T211616Z_m2-a_onnx-480_r1.json": "00769aee4218b17cbc57da6d46e0553197acd46f3836e38245fcdaae359f6e74",
+  "20261231T211935Z_m2-a_ncnn-480_r2.json": "686fd18bd3c405d243b0f950e2bf885ff9c2f259f7bfd943d7936f065398dbb2",
+  "20261231T212238Z_m2-a_onnx-416_r2.json": "390d64cfa0a6539edbb8ce2103b2569a690a2009ac84cf371202d6e2decf9500",
+  "20261231T212600Z_m2-a_onnx-640_r2.json": "7511bcf59dc48ba4ab5944b8b9870636467a3a07518927b08ba3e56121f921c1",
+  "20261231T212911Z_m2-a_onnx-480_r2.json": "6177159d6ac898a7a6adc59b143c1a17464386e17d17f6a94e6b720f4f4b919a",
+  "20261231T213236Z_m2-a_onnx-320_r2.json": "933ac9d1711efd239bdbdbfd4a936f3e9070ae2a2fc08391e15ff64cd0805e8c",
+  "20261231T213552Z_m2-a_ncnn-640_r2.json": "cee787a210271b62441a4779e323d78837f1b9bde51d2fa5880af3f4dad5b0d9",
+  "20261231T213915Z_m2-a_ncnn-416_r2.json": "225e9a789b28f3140f90c72cdd264283466aec6c1f69269c17402b7346d896f3",
+  "20261231T214248Z_m2-a_ncnn-320_r2.json": "780ce5a7d937eb9e56af5d075fb94e8c42264b48ff0c325feae5fbed90f91371",
+  "20261231T214609Z_m2-a_ncnn-640_r3.json": "716d6a1bfa96615f289ae979669e20cb34350725ab157146f3c326487c192999",
+  "20261231T215024Z_m2-a_ncnn-320_r3.json": "ecf1f101f21572227348d6c51eddb46a0b02f7d812608d20dcc2a2b5ab5b6fda",
+  "20261231T215359Z_m2-a_ncnn-416_r3.json": "c104fd06bba78090262f01e1092a2fc15725d2c26814fa7fd4edba0ccd878f9c",
+  "20261231T215702Z_m2-a_ncnn-480_r3.json": "acb661849fba8083bd758567b0bf69b77bf21cf5fbd0216c2b6e483e9069a2cb",
+  "20261231T220012Z_m2-a_onnx-320_r3.json": "3875682df6dad1c2066bc32ecdb426f8ca004d1331b0142fef7455eeebdb4a6b",
+  "20261231T220319Z_m2-a_onnx-640_r3.json": "bd346b9471b4edeeb0d62355ccd8f7cadba510e88f5648bbbd9c08b56aa4b4c6",
+  "20261231T220636Z_m2-a_onnx-416_r3.json": "39e22d3e5acc042a8deccd41302120286f4391baca931527bf4a335f77258afe",
+  "20261231T220957Z_m2-a_onnx-480_r3.json": "23dcf938ac242858682a6a0f6ec85305d6e2580273d470065689d42619d89193"
+ },
+ "provenance": {
+  "script": "eval/scripts/analyze_detector.py",
+  "script_sha256": "52b7bd65223599c26ea8603429253847d696616f4e050e0db16afa5a6edf1816",
+  "commit": "ef4c9bd6c1a7a88bfdfa09ab4a58d50eda12548d",
+  "command": "python eval/scripts/analyze_detector.py --series m2-a"
+ }
+}
