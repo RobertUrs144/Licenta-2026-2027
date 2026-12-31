@@ -13,7 +13,7 @@ Work units for Claude Code. The official calendar stays in `docs/plan-bilunar.md
 - [x] Claude Code loads all 9 agents (the `/agents` command no longer exists)
 - [x] Live test of the hook (code-reviewer, eval-analyst, main session)
 - [x] ~/.claude/CLAUDE.md on the Pi
-- [ ] ~/.claude/CLAUDE.md on the PC; Node.js on the PC
+- [x] ~/.claude/CLAUDE.md on the PC; Node.js on the PC (done by me)
 - [x] grill-me used for the thesis scope
 - [x] ponytail: skipped for now, reconsider at M1
 - [x] LICENSE file with the AGPL-3.0 text
