@@ -16,7 +16,7 @@ Work units for Claude Code. The official calendar stays in `docs/plan-bilunar.md
 - [ ] ~/.claude/CLAUDE.md on the PC; Node.js on the PC
 - [x] grill-me used for the thesis scope
 - [x] ponytail: skipped for now, reconsider at M1
-- [ ] LICENSE file with the AGPL-3.0 text
+- [x] LICENSE file with the AGPL-3.0 text
 - [x] M0 commit (approved 2026-12-30)
 
 ## M1 Edge: capture and infrastructure (O1), intervals 02-03
