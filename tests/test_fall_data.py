@@ -66,6 +66,17 @@ def test_load_refuses_what_does_not_fit(tmp_path, changes, message):
         fall_data.load(tmp_path, ["fall-01"])
 
 
+def test_images_after_the_end_of_the_time_file_are_left_out(tmp_path, monkeypatch):
+    monkeypatch.setattr(fall_data, "WITHOUT_TIME", {"fall-01": 1})
+    dataset(tmp_path, times={1: 0, 2: 33}, labels={1: -1, 2: 1, 10: 1})
+    (s,) = fall_data.load(tmp_path, ["fall-01"])
+    assert s.frames == (1, 2) and s.labels == (-1, 1)
+    # Only the agreed number: a second missing time is still an error.
+    dataset(tmp_path, times={1: 0}, labels={})
+    with pytest.raises(ValueError, match="1 of 2 images have no time"):
+        fall_data.load(tmp_path, ["fall-01"])
+
+
 def test_unreadable_image(tmp_path):
     dataset(tmp_path, frames=(1,))
     make_zip(tmp_path / "fall-01-cam0-rgb.zip", {"x/fall-01-cam0-rgb-001.png": b"nonsense"})

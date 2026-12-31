@@ -12,6 +12,9 @@ import numpy as np
 
 from get_urfall import FOLDER, LABELS, SEQUENCES
 
+# Images at the end of a sequence for which the dataset gives no time. They are left out
+# (adr/eval/dataset-ur-fall.md). Any other missing time is an error.
+WITHOUT_TIME = {"adl-37": 20}
 LYING, NOT_LYING = 1, -1  # 0 is a transition
 
 
@@ -49,6 +52,9 @@ def load(folder: Path = FOLDER, names: list[str] = SEQUENCES) -> list[Sequence]:
         with zipfile.ZipFile(folder / f"{name}-cam0-rgb.zip") as archive:
             frames = tuple(_image_names(archive))
         known = labels.get(name, {})
+        if (left_out := WITHOUT_TIME.get(name)) and set(frames[-left_out:]).isdisjoint(times):
+            known = {f: label for f, label in known.items() if f not in frames[-left_out:]}
+            frames = frames[:-left_out]
         if missing := set(frames) - times.keys():
             problems.append(f"{name}: {len(missing)} of {len(frames)} images have no time")
             continue

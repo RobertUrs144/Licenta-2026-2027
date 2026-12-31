@@ -22,6 +22,7 @@ Front camera (camera 0), colour images, fallen / not fallen.
 - Label 1 = fallen, -1 = not fallen, 0 and frames without a label = excluded from the frame metrics. Excluded frames still go through the fall rule.
 - The main result uses the frames thinned to 15 per second, the FPS target, because the Pi does not reach the 30 per second of the dataset. The full rate and 10 per second are reported next to it. (Approved by user, 2027-01-01)
 - Frame times come from the synchronisation file of each sequence, never from frame number / 30.
+- `adl-37`: the synchronisation file ends 20 images before the end, so the last 20 of its 350 images are left out. (Approved by user, 2027-01-01)
 - The data stays in `data/ur-fall/`, never in git. Our checksums are committed; the page publishes none.
 - After the last image, every sequence (falls and activities alike) gets 3 s of frames without a person, because most recordings end too soon after the fall. Results with and without this extension are both reported.
 - With the extension, UR Fall mainly tests the drop; staying down is tested on the local scenarios. The thesis says so.
