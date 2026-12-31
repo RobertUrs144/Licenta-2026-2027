@@ -27,7 +27,7 @@ Every milestone follows the 9 steps in `CLAUDE.md`: questions, ADRs, code, tests
 - [x] ADRs accepted: platform, capture pipeline
 - [x] Capture code and `--verify-hardware`, tested without a camera (101 tests)
 - [x] Capture run on the real camera: 30 s, no skipped frames, clean stop
-- [ ] `--verify-hardware`: field-of-view check fixed for libcamera 0.8, waiting for my rerun
+- [x] `--verify-hardware` on the real camera: Result OK (run by me, 2026-12-31)
 - [ ] Pin plan checked against the pinout and the modules (`hardware/pin-plan.md`, unverified)
 - [x] Code for the parts, tested only with simulated parts; every part is disabled in `config.toml`
 - [ ] Button, buzzer, LED connected, `try_part.py` passed, enabled (parts not here yet)

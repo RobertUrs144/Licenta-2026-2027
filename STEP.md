@@ -16,10 +16,10 @@ M2 trial, series and analysis, then I choose the runtime and input size; the res
 - [x] `sudo apt install -y nodejs` (v20.19.2)
 
 - [x] M1 camera check: detection and Picamera2 capture passed
-- [ ] `venv/bin/python src/edge/main.py --verify-hardware; echo "exit=$?"` (first run 2026-12-30: camera, mode, frames and reopening passed; the field-of-view check failed because of a wrong property name in the check)
+- [x] `venv/bin/python src/edge/main.py --verify-hardware; echo "exit=$?"` (passed 2026-12-31, field of view included)
 - [x] `timeout -s TERM 30 venv/bin/python src/edge/main.py; echo "exit=$?"` (124 expected, with "camera closed" in the log)
 - [ ] M2, after the commit. First fix the scene, reboot, then close the browser and Claude Code:
-  - [ ] `venv/bin/python eval/scripts/bench_detector.py eval/scenarios/m2-detector.toml --trial` (stores nothing; tell Claude the output, to check the 65 C start limit)
+  - [x] `venv/bin/python eval/scripts/bench_detector.py eval/scenarios/m2-detector.toml --trial` (works; the 65 C start limit stays)
   - [ ] `venv/bin/python eval/scripts/bench_detector.py eval/scenarios/m2-detector.toml --series m2-a` (repeat the same command if it stops)
   - [ ] `venv/bin/python eval/scripts/analyze_detector.py --series m2-a`
 
@@ -94,3 +94,4 @@ These replace the Firebase, UPS and pan-tilt parts of `plan-claude-code-thesis-e
 - 2026-12-31: AGPL-3.0 license added; PC setup done, M0 complete
 - 2026-12-31: detailed steps for M3 to M10 and an early voice delay test (M1b) added to STATUS.md
 - 2026-12-31: local parts design approved (`adr/edge/local-parts.md`); code written before the parts arrive, all parts disabled
+- 2026-12-31: camera check passed; benchmark trial ran without errors (nothing stored). Claude Code was open, so its figures are not used
