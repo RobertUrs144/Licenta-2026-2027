@@ -1,13 +1,16 @@
 # STEP
 
 ## Doing
-M4: server, uploader and deployment files written; only the installation on Azure is left
+M5: questions. Of M4 only the installation on Azure is left
 
 ## Done last
 Fall rule tuned on UR Fall, limits frozen, 320x256 confirmed
 
 ## Next
 M4: questions and ADRs for the server. The parts, the fall recordings and the early voice test are grouped in M5b, before M6
+
+## Before the app is started
+- [ ] Claude asks me for the GitHub repositories that I want to give as help for the phone app and the web app
 
 ## Blockers
 None
@@ -90,6 +93,13 @@ Answers I gave in the setup session. They become binding ADRs only after I appro
 | "I'm OK" after the upload | The server deletes the clip at once; the incident stays visible |
 | Power cut after a fall | The server alerts after 60 s; after the restart the Pi escalates and sends the clip, unless "I'm OK" was pressed (M5) |
 | Old test falls | I empty `recordings/events/` before the server is enabled; no automatic age limit |
+| Web app | The same app in the browser, built from the same code: login, devices, falls, videos. Alerts with the app closed and the voice measurements stay on the phone |
+| Spoken messages | Romanian and English, one setting; I record them myself |
+| Answer of the person | Button or voice. Only clear phrases ("sunt bine", "I'm fine") dismiss a fall; "ajutor"/"help" alerts at once; anything unclear counts as no answer |
+| Microphone in the check-in | Listens only during the 15 s after the question; the sound never leaves the device |
+| Sound after a fall | No buzzer, only the voice |
+| After the alert | The device says that the caregivers were told, and when one takes over; the button still works, tells them and deletes the video |
+| Phone alert | Like an alarm: loud, repeated, own channel. Offline notices stay quiet |
 | TURN relay | Only for devices and for caregivers linked to a device |
 | False alarms in the history | Listed as dismissed by the person, without a notification or video |
 | Model conversion | On the Pi, in an environment separate from the edge venv |
@@ -128,3 +138,5 @@ These replace the Firebase, UPS and pan-tilt parts of `plan-claude-code-thesis-e
 - 2027-01-01: M4 design and four cloud ADRs approved; PostgreSQL 17 installed on the Pi for the server tests, service disabled
 - 2027-01-01: M4 server written, tested and reviewed for security; not deployed
 - 2027-01-01: edge uploader and deployment files written; rough local check: server and database about 115 MB together with 20 busy clients (not a thesis measurement)
+- 2027-01-01: M5 started with the questions
+- 2027-01-01: eight M5 questions answered; a web version of the app is new in the scope
