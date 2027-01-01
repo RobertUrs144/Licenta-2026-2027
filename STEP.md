@@ -1,7 +1,7 @@
 # STEP
 
 ## Doing
-Nothing in progress
+M4: questions answered, design next
 
 ## Done last
 Fall rule tuned on UR Fall, limits frozen, 320x256 confirmed
@@ -41,7 +41,7 @@ None
 - Auto-tracking: how does detection behave while the camera moves (frame differencing breaks), and does the CPU budget allow it?
 - Without a UPS, what remains testable of the graceful shutdown part of O1?
 - Is LaTeX accepted by the faculty? Which template?
-- Cloud VM: provider, region, cost?
+- Azure for Students: which credit and which small server do I get, and in which European region?
 - Convert README.md from UTF-16 to UTF-8?
 
 ## Decisions (2026-12-30)
@@ -80,6 +80,14 @@ Answers I gave in the setup session. They become binding ADRs only after I appro
 | Event clip | 10 s before and 10 s after the fall; earlier frames only in memory |
 | O6 in M3 | Postponed until the servos arrive |
 | Advisor | I handle all contact with the advisor myself; it blocks nothing here |
+| Hosting (M4) | Azure for Students, European region; nothing is rented until the code works locally |
+| Users | Several caregivers and devices; each caregiver sees only linked devices |
+| Accounts | Open sign-up, which shows nothing until linked with a one-time pairing code from the owner of the device |
+| Clip upload | Only when a fall is escalated; after "I'm OK" the clip never leaves the device |
+| Clip storage | Deleted from the server after 7 days; the event without video stays |
+| Alerts | All linked caregivers at once; the others see who is handling it |
+| Device offline | Shown in the app, notification after 5 minutes without contact; falls are stored on the device and sent later |
+| False alarms in the history | Listed as dismissed by the person, without a notification or video |
 | Model conversion | On the Pi, in an environment separate from the edge venv |
 | Audio parts | INMP441 microphone + MAX98357A amplifier (I2S) |
 | Part failure at startup | Continue without the part, log it, red LED. The camera still exits with code 3 |
@@ -112,3 +120,4 @@ These replace the Firebase, UPS and pan-tilt parts of `plan-claude-code-thesis-e
 - 2027-01-01: event clips and the scenario recorder written and reviewed; clip buffer of 276 MB approved
 - 2027-01-01: UR Fall tuned and compared; 320x256 and the fall limits frozen before the local test
 - 2027-01-01: everything that needs me at the Pi (parts, live try, 50 scenarios, 24 h run, early voice test, 50 alarm trials, tracking) moved to a new milestone M5b, before M6
+- 2027-01-01: M4 started; eight questions answered
