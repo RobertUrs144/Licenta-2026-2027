@@ -11,6 +11,7 @@ from vision.fall import FallParams
 SERVO_MIN_US, SERVO_MAX_US = 1000, 2000
 # GPIO 0-3: HAT ID and I2C. 16: amplifier on/off, 18-21: I2S audio.
 FREE_PINS = set(range(4, 28)) - {16, 18, 19, 20, 21}
+LANGUAGES = ("ro", "en")
 LOG_LEVELS = ("DEBUG", "INFO", "WARNING", "ERROR")
 
 
@@ -38,12 +39,6 @@ class LogConfig:
 
 @dataclass(frozen=True, slots=True)
 class ButtonConfig:
-    enabled: bool
-    pin: int
-
-
-@dataclass(frozen=True, slots=True)
-class BuzzerConfig:
     enabled: bool
     pin: int
 
@@ -85,6 +80,12 @@ class DetectionConfig:
 
 
 @dataclass(frozen=True, slots=True)
+class CheckInConfig:
+    language: str
+    prompts: str
+
+
+@dataclass(frozen=True, slots=True)
 class ServerConfig:
     enabled: bool
     url: str
@@ -96,12 +97,12 @@ class Config:
     camera: CameraConfig
     log: LogConfig
     button: ButtonConfig
-    buzzer: BuzzerConfig
     led: LedConfig
     audio: AudioConfig
     pan_tilt: PanTiltConfig
     detection: DetectionConfig
     fall: FallParams
+    checkin: CheckInConfig
     server: ServerConfig
 
 
@@ -129,7 +130,6 @@ def _section(cls, name: str, data: dict):
 def _check_parts(config: Config) -> None:
     pins = {
         "button.pin": config.button.pin,
-        "buzzer.pin": config.buzzer.pin,
         "led.red_pin": config.led.red_pin,
         "led.green_pin": config.led.green_pin,
     }
@@ -156,6 +156,8 @@ def load_config(path: Path) -> Config:
     if config.log.level not in LOG_LEVELS:
         raise ConfigError(f"log.level must be one of {', '.join(LOG_LEVELS)}")
     _check_parts(config)
+    if config.checkin.language not in LANGUAGES:
+        raise ConfigError(f"checkin.language must be one of {', '.join(LANGUAGES)}")
     if config.detection.iou > 1 or config.fall.conf > 1:
         raise ConfigError("detection.iou and fall.conf must not be above 1")
     if config.detection.runtime not in ("onnx", "ncnn") or config.detection.size not in INPUT_SIZES:

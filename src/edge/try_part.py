@@ -1,21 +1,27 @@
 """Tests one part by hand, also while it is still disabled in config.toml.
 
-  venv/bin/python src/edge/try_part.py button|buzzer|led|speaker|mic|duplex|pan|tilt
+  venv/bin/python src/edge/try_part.py button|led|speaker|mic|duplex|pan|tilt|checkin
 
 Stop the edge program first. The first pan and tilt test is done without the camera mounted.
 """
 
 import argparse
+import select
 import signal
 import sys
+import tempfile
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from types import SimpleNamespace
 
 import audio
+from checkin import CheckIn
 from config import Config, ConfigError, load_config
+from events import new_event
 from pantilt import PanTilt
-from parts import StatusLed, open_button, open_buzzer
+from parts import StatusLed, open_button
+from vision.fall import Fall
 
 CENTRE_US, STEP_US = 1500, 100  # chosen
 PLAYBACK_LEVEL = 0.2  # chosen: recordings are quiet, so they are played louder
@@ -28,15 +34,6 @@ def button(config: Config, args) -> None:
         device.when_released = lambda: print("released", flush=True)
         print("press the button a few times (20 s); each press must print one line of each kind")
         time.sleep(20)
-    finally:
-        device.close()
-
-
-def buzzer(config: Config, args) -> None:
-    device = open_buzzer(config.buzzer)
-    try:
-        print("three short beeps, then silence")
-        device.beep(0.2, 0.3, n=3, background=False)
     finally:
         device.close()
 
@@ -99,15 +96,51 @@ def servo(config: Config, args) -> None:
         device.close()
 
 
+class _Printed(audio.Speaker):
+    """Without the speaker or a recording, the name of the message is shown instead."""
+
+    def play(self, path: Path) -> bool:
+        print(f"message: {path.stem}", flush=True)
+        return super().play(path)
+
+
+def checkin(config: Config, args) -> None:
+    """One invented fall in a temporary folder. Nothing is sent to the server."""
+    prompts = Path(__file__).resolve().parents[2] / config.checkin.prompts / config.checkin.language
+    with tempfile.TemporaryDirectory() as folder:
+        # Enter stands in for a button that is not connected, so there is always one.
+        enter = SimpleNamespace(when_pressed=None)
+        parts = SimpleNamespace(button=enter, led=None, failed={})
+        run = CheckIn(Path(folder), prompts, parts, _Printed(config.audio), None)
+        real = open_button(config.button) if config.button.enabled else None
+        run.start()
+        if real:
+            real.when_pressed = lambda: enter.when_pressed()
+        try:
+            now = time.monotonic()
+            run.fall(new_event(Fall(now - 2, now)), now)
+            print('press the button or Enter for "I\'m OK", or wait (about 20 s)', flush=True)
+            if select.select([sys.stdin], [], [], 25)[0]:
+                sys.stdin.readline()
+                enter.when_pressed()
+                time.sleep(3)
+        finally:
+            run.close()
+            if real:
+                real.close()
+        for path in Path(folder).glob("*.outcome.json"):
+            print(path.read_text())
+
+
 TESTS = {
     "button": button,
-    "buzzer": buzzer,
     "led": led,
     "speaker": speaker,
     "mic": mic,
     "duplex": duplex,
     "pan": servo,
     "tilt": servo,
+    "checkin": checkin,
 }
 
 

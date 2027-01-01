@@ -20,9 +20,10 @@ Raw frames in memory at 10 per second, then an H.264 MP4 through PyAV.
 
 ## Rules
 - The event file `<id>.json` is written first and never edited: `schema`, `id` (random), `type` = "fall", `fall_at` and `detected_at` in UTC.
-- Two more files per fall, replaced atomically: `<id>.outcome.json` (`escalated_at`, `ok_at`; written by the incident logic of M5) and `<id>.sent.json` (what the server has confirmed; written by the uploader). (Approved by user, 2027-01-01)
+- Two more files per fall, replaced atomically: `<id>.outcome.json` (`escalated_at`, `ok_at`, and for the trials `answer` and `times`, which are not sent; written by `checkin.py`) and `<id>.sent.json` (what the server has confirmed; written by the uploader). (Approved by user, 2027-01-01)
 - The clip is `<id>.mp4` in the same folder, written under a temporary name and then renamed: if it exists, it is complete.
 - The clip covers 10 s before to 10 s after the drop.
+- A fall that cannot be stored is still reported, from memory.
 - Frames reach the disk only after an alarm. A clip that fails never stops detection and never delays the alarm.
 
 ## Evidence

@@ -5,7 +5,7 @@ import os
 import time
 
 import audio
-from config import ButtonConfig, BuzzerConfig, Config, LedConfig
+from config import ButtonConfig, Config, LedConfig
 from pantilt import PanTilt
 
 log = logging.getLogger(__name__)
@@ -35,11 +35,6 @@ def open_button(config: ButtonConfig):
         # It would dismiss every alarm.
         raise PartError("the button is held down or its wire touches ground")
     return button
-
-
-def open_buzzer(config: BuzzerConfig):
-    """Use only beep(on, off, n) with a fixed n, never on(), so that it cannot stay on."""
-    return _gpiozero().Buzzer(config.pin)
 
 
 class StatusLed:
@@ -83,11 +78,11 @@ def _open_pan_tilt(config) -> PanTilt:
 class Parts:
     """Opens the enabled parts. A part that is disabled or failed is None."""
 
-    NAMES = ("button", "buzzer", "led", "audio", "pan_tilt")
+    NAMES = ("button", "led", "audio", "pan_tilt")
 
     def __init__(self, config: Config):
         self._config = config
-        self.button = self.buzzer = self.led = self.pan_tilt = None
+        self.button = self.led = self.pan_tilt = None
         self.failed: dict[str, str] = {}
 
     def enabled(self, name: str) -> bool:
@@ -96,7 +91,6 @@ class Parts:
     def open(self) -> None:
         openers = {
             "button": open_button,
-            "buzzer": open_buzzer,
             "led": StatusLed,
             "audio": audio.check,
             "pan_tilt": _open_pan_tilt,
@@ -120,7 +114,7 @@ class Parts:
                 log.error("led failed: %s", self.failed["led"])
 
     def close(self) -> None:
-        for name in ("buzzer", "pan_tilt", "button", "led"):
+        for name in ("pan_tilt", "button", "led"):
             part = getattr(self, name)
             setattr(self, name, None)
             if part is None:

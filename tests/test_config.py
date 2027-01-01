@@ -116,11 +116,11 @@ BAD_PARTS = [
     ("audio", "device", "0", "type str"),
     # reserved: HAT ID, I2C, amplifier, I2S; 28 does not exist
     *[("button", "pin", str(p), "free GPIO") for p in (1, 2, 3, 16, 18, 19, 20, 21, 28)],
-    ("buzzer", "pin", "2", "free GPIO"),
+    ("button", "pin", "2", "free GPIO"),
     ("led", "red_pin", "18", "free GPIO"),
     ("led", "green_pin", "40", "free GPIO"),
-    ("button", "pin", "22", "different pins"),
-    ("buzzer", "pin", "23", "different pins"),
+    ("button", "pin", "23", "different pins"),
+    ("checkin", "language", '"de"', "language must be"),
     ("led", "red_pin", "24", "different pins"),
     ("led", "green_pin", "17", "different pins"),
     *[

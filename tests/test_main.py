@@ -1,8 +1,10 @@
 import dataclasses
 import itertools
+import json
 import logging
 import signal
 import threading
+import time
 import types
 
 import numpy as np
@@ -138,9 +140,9 @@ def opened(monkeypatch, signals_restored, sound, bus):
 
 def assert_closed(created, pins, bus):
     (device,) = created
-    assert all(getattr(device, n) is None for n in ("button", "buzzer", "led", "pan_tilt"))
+    assert all(getattr(device, n) is None for n in ("button", "led", "pan_tilt"))
     assert bus.closed == 1
-    assert not any(pins.pin(n).state for n in (22, 23, 24))
+    assert not any(pins.pin(n).state for n in (23, 24))
 
 
 @pytest.mark.parametrize(
@@ -192,7 +194,7 @@ def test_interrupt_while_opening_parts_closes_those_already_open(monkeypatch, op
     monkeypatch.setattr(main, "CameraSource", lambda config: pytest.fail("camera must not start"))
     with pytest.raises(KeyboardInterrupt):
         main.main([])
-    assert opened[0].led is None and opened[0].buzzer is None
+    assert opened[0].led is None and opened[0].button is None
     assert not pins.pin(24).state
 
 
@@ -210,7 +212,9 @@ def detecting(monkeypatch, opened, tmp_path):
     """main() with detection enabled, a fake detector and events in tmp_path."""
     config = load_config(SHIPPED_CONFIG)
     detection = dataclasses.replace(config.detection, enabled=True, events=str(tmp_path / "events"))
-    monkeypatch.setattr(main, "load_config", lambda path: dataclasses.replace(config, detection=detection))
+    checkin = dataclasses.replace(config.checkin, prompts=str(tmp_path / "prompts"))
+    config = dataclasses.replace(config, detection=detection, checkin=checkin)
+    monkeypatch.setattr(main, "load_config", lambda path: config)
     seen = types.SimpleNamespace(images=0, error=None, watches=[], events=tmp_path / "events")
 
     def detect(image):
@@ -222,8 +226,8 @@ def detecting(monkeypatch, opened, tmp_path):
         return [Detection(60, 260, 260, 320, 0.9)]  # lying
 
     class Watch(main.FallWatch):
-        def __init__(self, config):
-            super().__init__(config)
+        def __init__(self, config, parts):
+            super().__init__(config, parts)
             seen.watches.append(self)
 
     monkeypatch.setitem(main.BACKENDS, "ncnn", lambda folder, threads: None)
@@ -311,7 +315,7 @@ def test_falls_wake_the_uploader_and_a_missing_key_only_warns(
             calls.append(("made", folder, key))
 
         def __getattr__(self, name):
-            return lambda: calls.append(name)
+            return lambda *args, **kwargs: calls.append(name)
 
     load = main.load_config
     settings = ServerConfig(True, "https://example.org", str(file))
@@ -322,7 +326,94 @@ def test_falls_wake_the_uploader_and_a_missing_key_only_warns(
     assert main.main([]) == 0
     if sends:
         assert calls[:2] == [("made", detecting.events, "d_key"), "start"] and calls[-1] == "close"
-        assert calls.count("frame_processed") == 40 and calls.count("wake") == 1
+        assert calls.count("frame_processed") == 40 and calls.count("update") >= 1
     else:
         assert calls == [] and "falls are not sent" in caplog.text
     assert [p.suffix for p in detecting.events.glob("*.json")] == [".json"]
+
+
+# ---------- the check-in inside the program ----------
+
+
+def wait_for(condition, seconds=3):
+    end = time.monotonic() + seconds
+    while not condition():
+        assert time.monotonic() < end, "did not happen in time"
+        time.sleep(0.01)
+
+
+def stop_now():
+    signal.raise_signal(signal.SIGTERM)
+
+
+def outcomes(folder):
+    return [json.loads(p.read_text()) for p in folder.glob("*.outcome.json")]
+
+
+def test_the_button_cancels_a_detected_fall(monkeypatch, detecting, pins):
+    def press():
+        pins.pin(17).drive_low()
+        pins.pin(17).drive_high()
+        wait_for(lambda: outcomes(detecting.events))
+
+    source = Frames([0] * 39 + [press, stop_now])
+    monkeypatch.setattr(main, "CameraSource", lambda config: source)
+    assert main.main([]) == 0
+    (outcome,) = outcomes(detecting.events)
+    assert outcome["answer"] == "button" and outcome["ok_at"] and not outcome["escalated_at"]
+    assert not detecting.watches[0]._checkin.alive()
+
+
+def test_stopping_during_the_question_writes_no_outcome(monkeypatch, detecting):
+    monkeypatch.setattr(main, "CameraSource", lambda config: Frames([0] * 39 + [stop_now]))
+    assert main.main([]) == 0
+    assert sorted(p.suffix for p in detecting.events.iterdir()) == [".json", ".mp4"]
+
+
+def test_the_check_in_gets_the_fall_before_the_disk_does(monkeypatch, detecting):
+    order = []
+    fall, store = main.CheckIn.fall, main.EventRecorder.store
+    monkeypatch.setattr(main.CheckIn, "fall", lambda *a: order.append("check-in") or fall(*a))
+    monkeypatch.setattr(main.EventRecorder, "store", lambda *a: order.append("disk") or store(*a))
+    monkeypatch.setattr(main, "CameraSource", lambda config: Frames([0] * 39 + [stop_now]))
+    assert main.main([]) == 0
+    assert order == ["check-in", "disk"]
+
+
+@pytest.mark.filterwarnings("ignore::pytest.PytestUnhandledThreadExceptionWarning")
+def test_a_dead_check_in_ends_the_program_and_the_signs_of_life(
+    monkeypatch, tmp_path, detecting, pins, bus, opened, caplog
+):
+    calls, key = [], tmp_path / "device.key"
+    key.write_text("d_key")
+    key.chmod(0o600)
+
+    class Fake:
+        def __init__(self, *args):
+            pass
+
+        def __getattr__(self, name):
+            return lambda *args, **kwargs: calls.append(name)
+
+    load = main.load_config
+    settings = ServerConfig(True, "https://example.org", str(key))
+    monkeypatch.setattr(main, "load_config", lambda path: dataclasses.replace(load(path), server=settings))
+    monkeypatch.setattr(main, "Uploader", Fake)
+
+    def crash(self, now):
+        raise RuntimeError("bug in the check-in")
+
+    def die():
+        check = detecting.watches[0]._checkin
+        monkeypatch.setattr(main.CheckIn, "step", crash)
+        check._wake.set()
+        wait_for(lambda: not check.alive())
+        calls.append("dead")
+
+    source = Frames([0, 0, die])
+    monkeypatch.setattr(main, "CameraSource", lambda config: source)
+    assert main.main([]) == 4
+    assert "the check-in has stopped" in caplog.text
+    assert calls.count("frame_processed") == 2 and "frame_processed" not in calls[calls.index("dead") :]
+    assert calls[-1] == "close"
+    assert_closed(opened, pins, bus)

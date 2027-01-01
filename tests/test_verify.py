@@ -157,9 +157,9 @@ def test_disabled_parts_are_skipped_and_do_not_fail(run_verify):
 def test_enabled_parts_pass_and_are_closed(sound, bus, pins):
     device = Parts(parts_config(*PART_NAMES))
     results = list(verify.check_parts(device))
-    assert [status for status, _ in results] == ["PASS"] * 5
+    assert [status for status, _ in results] == ["PASS"] * 4
     assert bus.closed == 1 and device.led is None
-    assert not any(pins.pin(n).state for n in (22, 23, 24))
+    assert not any(pins.pin(n).state for n in (23, 24))
 
 
 def test_a_failed_part_fails_the_check(good, capsys, sound, bus):

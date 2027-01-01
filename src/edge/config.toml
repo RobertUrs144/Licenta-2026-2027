@@ -21,10 +21,6 @@ summary_interval_s = 10.0
 enabled = false
 pin = 17
 
-[buzzer]
-enabled = false
-pin = 22
-
 [led]
 enabled = false
 red_pin = 23
@@ -63,7 +59,11 @@ stay_s = 2.0                 # this and the next two are chosen, see metrics-and
 settle_s = 1.0
 forget_s = 2.0
 
+[checkin]                    # the question after a fall
+language = "ro"              # ro or en
+prompts = "recordings/prompts" # <language>/<message>.wav, recorded by me; not in git
+
 [server]                     # sends falls to the server; needs [detection]
-enabled = false              # until M5 decides between "I'm OK" and an escalation
+enabled = false              # first empty recordings/events/, or old test falls alert the caregivers
 url = "https://example.org"  # placeholder
 key_file = "~/.config/fall-edge/device.key"  # never in the repository; chmod 600

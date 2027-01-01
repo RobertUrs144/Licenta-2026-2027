@@ -161,7 +161,7 @@ def camera_config() -> CameraConfig:
     return load_config(SHIPPED_CONFIG).camera
 
 
-PART_NAMES = ("button", "buzzer", "led", "audio", "pan_tilt")
+PART_NAMES = ("button", "led", "audio", "pan_tilt")
 
 
 def parts_config(*enabled: str) -> Config:
@@ -181,12 +181,20 @@ class FakeSound:
     """Stands in for the subprocess module inside `audio` only."""
 
     TimeoutExpired = subprocess.TimeoutExpired
+    DEVNULL = subprocess.DEVNULL
 
     def __init__(self):
         self.calls = []  # (command, input, timeout)
         self.errors = {}  # program -> exception
         self.returncode, self.stderr = {}, b""
         self.data = None  # what arecord sends; by default a signal of the asked length
+        self.played = []  # files played with Popen; each one ends at once
+
+    def Popen(self, command, **options):
+        if "aplay" in self.errors:
+            raise self.errors["aplay"]
+        self.played.append(Path(command[-1]))
+        return types.SimpleNamespace(poll=lambda: self.returncode.get("aplay", 0))
 
     def run(self, command, input=None, capture_output=False, timeout=None):
         assert capture_output, "the output must not reach the terminal or a file"
@@ -244,7 +252,9 @@ def pins(monkeypatch):
     def blocked(*args, **kwargs):
         raise AssertionError("a test started a sound program without the `sound` fixture")
 
-    fake = types.SimpleNamespace(run=blocked, TimeoutExpired=subprocess.TimeoutExpired)
+    fake = types.SimpleNamespace(
+        run=blocked, Popen=blocked, DEVNULL=subprocess.DEVNULL, TimeoutExpired=subprocess.TimeoutExpired
+    )
     monkeypatch.setattr(audio, "subprocess", fake)
     yield factory
     factory.reset()

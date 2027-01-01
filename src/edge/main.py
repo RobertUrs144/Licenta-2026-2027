@@ -15,8 +15,10 @@ from pathlib import Path
 
 import cv2
 
+from audio import Speaker
+from checkin import CheckIn
 from config import Config, ConfigError, load_config
-from events import EventRecorder
+from events import EventRecorder, new_event
 from parts import Parts
 from uploader import Uploader, read_key
 from verify import verify_hardware
@@ -32,9 +34,9 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 class FallWatch:
-    """Detector, fall rule and event recorder for the frame loop."""
+    """Detector, fall rule, check-in and event recorder for the frame loop."""
 
-    def __init__(self, config: Config):
+    def __init__(self, config: Config, parts: Parts):
         cv2.setNumThreads(1)  # as in the M2 benchmark; the detector has its own threads
         d = config.detection
         folder = model_folder(ROOT / d.models, d.runtime, d.size)
@@ -43,18 +45,27 @@ class FallWatch:
         self._rule = FallRule(config.fall)
         self._recorder = EventRecorder(ROOT / d.events)
         self._uploader = _start_uploader(config)
+        prompts = ROOT / config.checkin.prompts / config.checkin.language
+        self._checkin = CheckIn(ROOT / d.events, prompts, parts, Speaker(config.audio), self._uploader)
+        self._checkin.start()
 
     def process(self, frame: Frame) -> None:
         people = self._detector.detect(frame.image)
         self._recorder.add(frame)
         if fall := self._rule.update(frame.t_sensor_ns / 1e9, people):
-            # The answer to a fall (voice question, buzzer, caregiver) comes in M5.
             log.warning("FALL detected")  # before anything is written, because the disk may be slow
-            log.info("stored as event %s", self._recorder.fall(fall))
-            if self._uploader:
-                self._uploader.wake()
+            event = new_event(fall)
+            self._checkin.fall(event, fall.t_alarm)
+            if self._recorder.store(event, fall.t_drop):
+                log.info("stored as event %s", event["id"])
+        if not self._checkin.alive():
+            # Without it nobody would be asked or alerted, so the signs of life must stop as well.
+            raise RuntimeError("the check-in has stopped")
         if self._uploader:
             self._uploader.frame_processed()
+
+    def stop_check_in(self) -> None:
+        self._checkin.close()
 
     def close(self) -> None:
         self._recorder.close()
@@ -135,7 +146,7 @@ def main(argv: list[str] | None = None) -> int:
         parts.open()
         if config.detection.enabled:
             try:
-                watch = FallWatch(config)
+                watch = FallWatch(config, parts)
             except (OSError, RuntimeError, ValueError) as e:
                 log.error("the detector cannot start: %s", e)
                 return EXIT_CONFIG
@@ -145,7 +156,9 @@ def main(argv: list[str] | None = None) -> int:
         log.exception("unexpected error")
         return EXIT_UNEXPECTED
     finally:
-        parts.close()  # first: the LED must not show green while a last clip is being written
+        if watch:
+            watch.stop_check_in()  # it uses the button and the LED
+        parts.close()  # then: the LED must not show green while a last clip is being written
         if watch:
             watch.close()
 

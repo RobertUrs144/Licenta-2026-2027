@@ -4,6 +4,7 @@ Recent frames stay in memory only. They reach the disk after a fall, encoded in 
 so that neither the alarm nor the detection waits for the clip.
 """
 
+import contextlib
 import json
 import logging
 import os
@@ -75,6 +76,27 @@ def _utc(t: float) -> str:
     return moment.isoformat(timespec="milliseconds").replace("+00:00", "Z")
 
 
+def new_event(fall: Fall) -> dict:
+    return {
+        "schema": SCHEMA,
+        "id": str(uuid.uuid4()),
+        "type": "fall",
+        "fall_at": _utc(fall.t_drop),
+        "detected_at": _utc(fall.t_alarm),
+    }
+
+
+def write_outcome(folder: Path, event_id: str, outcome: dict) -> None:
+    """Replaces <id>.outcome.json in one step."""
+    part = folder / f"{event_id}.outcome.new"
+    try:
+        part.write_text(json.dumps(outcome), encoding="utf-8")
+        _finish(part, folder / f"{event_id}.outcome.json")
+    finally:
+        with contextlib.suppress(OSError):
+            part.unlink(missing_ok=True)
+
+
 class EventRecorder:
     """Call add() for every frame and fall() for every fall, both from the frame loop."""
 
@@ -102,25 +124,22 @@ class EventRecorder:
             self._recent.popleft()
 
     def fall(self, fall: Fall) -> str | None:
-        """Stores the event at once and plans its clip. Returns the event id, None if storing failed."""
-        event_id = str(uuid.uuid4())
-        event = {
-            "schema": SCHEMA,
-            "id": event_id,
-            "type": "fall",
-            "fall_at": _utc(fall.t_drop),
-            "detected_at": _utc(fall.t_alarm),
-        }
-        part = self._folder / f"{event_id}.json.part"
+        """Stores a new event and plans its clip. Returns the event id, None if storing failed."""
+        event = new_event(fall)
+        return event["id"] if self.store(event, fall.t_drop) else None
+
+    def store(self, event: dict, t_drop: float) -> bool:
+        part = self._folder / f"{event['id']}.json.part"
         try:
             part.write_text(json.dumps(event), encoding="utf-8")
-            _finish(part, self._folder / f"{event_id}.json")
+            _finish(part, self._folder / f"{event['id']}.json")
         except OSError:
             log.exception("the event could not be stored")
-            part.unlink(missing_ok=True)
-            return None
-        self._waiting.append((event_id, fall.t_drop))
-        return event_id
+            with contextlib.suppress(OSError):  # a read-only disk refuses this as well
+                part.unlink(missing_ok=True)
+            return False
+        self._waiting.append((event["id"], t_drop))
+        return True
 
     def close(self) -> None:
         """Writes unfinished clips with the frames there are. Safe to call twice."""

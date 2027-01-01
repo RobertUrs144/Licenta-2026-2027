@@ -24,7 +24,8 @@ One FastAPI process with plain SQL on PostgreSQL, run by systemd behind Caddy. H
 - Migrations are numbered SQL files, applied once and never edited after deployment.
 - The edge creates the incident id and always sends the whole incident. The server fills in empty times and never changes one, so repeated or reordered messages are harmless.
 - States: detected, then dismissed or escalated; escalated, handled, closed. Any linked caregiver handles or closes; the first one wins.
-- If the device reports a fall and then no outcome for 60 s, the server escalates it.
+- If the device reports a fall and then no outcome for 60 s, the server escalates it. The job runs every 30 s, so this takes 60 to 90 s.
+- A device reads the state of an incident by sending the same report again.
 - "I'm OK" after the escalation is shown but does not close the incident.
 - Only an escalation notifies caregivers. A dismissed fall is listed without a notification.
 - A device is offline after 5 minutes without contact; its caregivers are notified once.

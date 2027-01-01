@@ -253,3 +253,54 @@ def test_fall_without_any_frame_keeps_the_event_and_the_encoder(tmp_path, clips,
     recorder.fall(fall(T0))
     recorder.close()
     assert "no frames left" in caplog.text and len(list(tmp_path.glob("*.json"))) == 1
+
+
+# ---------- <id>.outcome.json ----------
+
+
+def test_outcome_is_replaced_in_one_step(tmp_path):
+    for answer in ("none", "button"):
+        events.write_outcome(tmp_path, "a", {"answer": answer})
+    assert os.listdir(tmp_path) == ["a.outcome.json"]
+    assert json.loads((tmp_path / "a.outcome.json").read_text()) == {"answer": "button"}
+
+
+@pytest.mark.parametrize("step", ["write", "fsync", "rename"])
+def test_a_failed_outcome_write_keeps_the_old_file(tmp_path, monkeypatch, step):
+    events.write_outcome(tmp_path, "a", {"answer": "none"})
+
+    def full(*args, **kwargs):
+        raise OSError(errno.ENOSPC, "No space left on device")
+
+    target, name = {
+        "write": (events.Path, "write_text"),
+        "fsync": (events.os, "fsync"),
+        "rename": (events.Path, "rename"),
+    }[step]
+    monkeypatch.setattr(target, name, full)
+    with pytest.raises(OSError):
+        events.write_outcome(tmp_path, "a", {"answer": "button"})
+    monkeypatch.undo()
+    assert os.listdir(tmp_path) == ["a.outcome.json"]
+    assert json.loads((tmp_path / "a.outcome.json").read_text()) == {"answer": "none"}
+
+
+def test_new_event_has_the_times_of_the_fall():
+    now = events.time.monotonic()
+    first, second = events.new_event(Fall(now - 2, now)), events.new_event(Fall(now - 2, now))
+    assert first["id"] != second["id"] and first["type"] == "fall"
+    assert first["fall_at"] < first["detected_at"]
+
+
+def test_a_read_only_disk_does_not_end_the_program(tmp_path, clips, monkeypatch):
+    def refuse(self, *args, **kwargs):
+        raise OSError(30, "Read-only file system")
+
+    recorder = events.EventRecorder(tmp_path)
+    monkeypatch.setattr(events.Path, "write_text", refuse)
+    monkeypatch.setattr(events.Path, "unlink", refuse)
+    assert recorder.store(events.new_event(fall(T0)), T0) is False
+    with pytest.raises(OSError, match="Read-only"):  # the caller logs it
+        events.write_outcome(tmp_path, "a", {})
+    monkeypatch.undo()
+    recorder.close()

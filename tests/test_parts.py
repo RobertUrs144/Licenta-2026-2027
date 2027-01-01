@@ -7,13 +7,13 @@ from pathlib import Path
 
 import pytest
 from conftest import PART_NAMES, parts_config
-from gpiozero import LED, Button, Buzzer, GPIOPinInUse
+from gpiozero import LED, Button, GPIOPinInUse
 
 import parts
-from parts import PartError, Parts, StatusLed, open_button, open_buzzer
+from parts import PartError, Parts, StatusLed, open_button
 
 CONFIG = parts_config(*PART_NAMES)
-RED, GREEN, BUTTON, BUZZER = 23, 24, 17, 22
+RED, GREEN, BUTTON = 23, 24, 17
 
 
 def lit(pins):
@@ -34,7 +34,7 @@ def test_disabled_parts_load_no_library_and_start_nothing(monkeypatch, pins):
     device.open()
     device.close()
     assert device.failed == {}
-    assert all(getattr(device, n) is None for n in ("button", "buzzer", "led", "pan_tilt"))
+    assert all(getattr(device, n) is None for n in ("button", "led", "pan_tilt"))
     assert not pins.pins
 
 
@@ -55,25 +55,24 @@ def test_all_parts_open_and_close(pins, sound, bus):
     device = Parts(CONFIG)
     device.open()
     assert device.failed == {}
-    assert device.button and device.buzzer and device.led and device.pan_tilt
+    assert device.button and device.led and device.pan_tilt
     assert [c[0][0] for c in sound.calls] == ["aplay", "arecord"]
     assert lit(pins) == (0, 1)  # steady green
-    assert not pins.pin(BUZZER).state
     assert not any(entry[0] == "block" for entry in bus.log)  # nothing moved
     led = device.led
     device.close()
     device.close()
     assert lit(pins) == (0, 0) and bus.closed == 1
     assert led._red.closed and led._green.closed
-    for pin in (BUTTON, BUZZER, RED, GREEN):
+    for pin in (BUTTON, RED, GREEN):
         LED(pin).close()  # all pins are free again
 
 
 @pytest.mark.parametrize("broken", PART_NAMES)
 def test_one_failure_does_not_stop_the_others(pins, sound, bus, caplog, broken):
     blockers = []
-    if broken in ("button", "buzzer", "led"):
-        blockers.append(LED({"button": BUTTON, "buzzer": BUZZER, "led": RED}[broken]))
+    if broken in ("button", "led"):
+        blockers.append(LED({"button": BUTTON, "led": RED}[broken]))
     elif broken == "audio":
         sound.errors["aplay"] = FileNotFoundError("aplay")
     else:
@@ -83,7 +82,7 @@ def test_one_failure_does_not_stop_the_others(pins, sound, bus, caplog, broken):
         device.open()
     assert list(device.failed) == [broken]
     assert f"{broken} failed" in caplog.text
-    for name in ("button", "buzzer", "led", "pan_tilt"):
+    for name in ("button", "led", "pan_tilt"):
         assert (getattr(device, name) is None) == (name == broken)
     if broken != "led":
         assert lit(pins) == (1, 0)  # steady red
@@ -148,28 +147,21 @@ def test_button_held_at_start_fails_and_frees_the_pin(pins, on_sleep):
     Button(BUTTON).close()
 
 
-@pytest.mark.parametrize("active", ["alarm blink", "beep"])
-def test_close_stops_a_running_pattern(pins, active):
-    device = Parts(parts_config("led", "buzzer"))
+def test_close_stops_the_blinking(pins):
+    device = Parts(parts_config("led"))
     device.open()
-    if active == "beep":
-        device.buzzer.beep(10, 10, n=3)
-        thread = device.buzzer._blink_thread
-    else:
-        device.led.show("alarm")
-        thread = device.led._red._blink_thread
+    device.led.show("alarm")
+    thread = device.led._red._blink_thread
     assert thread.is_alive()
     device.close()
-    assert not thread.is_alive()
-    # A released pin floats (the mock keeps the last level); the pull-down resistor silences the buzzer.
-    assert pins.pin(BUZZER).function == "input" and lit(pins) == (0, 0)
+    assert not thread.is_alive() and lit(pins) == (0, 0)
 
 
-@pytest.mark.parametrize("broken", ["buzzer", "pan_tilt", "button"])
+@pytest.mark.parametrize("broken", ["pan_tilt", "button"])
 def test_close_continues_after_an_error(pins, bus, monkeypatch, caplog, broken):
-    device = Parts(parts_config("button", "buzzer", "led", "pan_tilt"))
+    device = Parts(parts_config("button", "led", "pan_tilt"))
     device.open()
-    others = [getattr(device, n) for n in ("button", "buzzer") if n != broken]
+    others = [device.button] if broken != "button" else []
     if broken == "pan_tilt":
         bus.fail = lambda op, reg: OSError("bus gone")
     else:
@@ -177,7 +169,7 @@ def test_close_continues_after_an_error(pins, bus, monkeypatch, caplog, broken):
         def fail(self):
             raise RuntimeError("close failed")
 
-        monkeypatch.setattr(Buzzer if broken == "buzzer" else Button, "close", fail)
+        monkeypatch.setattr(Button, "close", fail)
     with caplog.at_level(logging.ERROR):
         device.close()
     assert f"closing {broken} failed" in caplog.text
@@ -187,8 +179,7 @@ def test_close_continues_after_an_error(pins, bus, monkeypatch, caplog, broken):
     monkeypatch.undo()
 
 
-@pytest.mark.parametrize("opener, config", [(open_button, CONFIG.button), (open_buzzer, CONFIG.buzzer)])
-def test_missing_gpio_library(monkeypatch, opener, config):
+def test_missing_gpio_library(monkeypatch):
     monkeypatch.setitem(sys.modules, "gpiozero", None)
     with pytest.raises(ImportError):
-        opener(config)
+        open_button(CONFIG.button)

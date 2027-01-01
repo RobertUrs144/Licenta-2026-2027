@@ -1,20 +1,21 @@
-import os
 import signal
 import subprocess
 import sys
-import threading
+import tempfile
+import time
 import types
 
 import pytest
-from conftest import square_bytes
-from gpiozero import LED, Buzzer
+from conftest import SHIPPED_CONFIG, square_bytes
+from gpiozero import LED
 
 import audio
+import checkin
 import pantilt
 import parts
 import try_part
 
-RED, GREEN, BUTTON, BUZZER = 23, 24, 17, 22
+RED, GREEN, BUTTON = 23, 24, 17
 OFF = ("byte", 0x40, 0xFD, 0x10)
 SIGNALS = (signal.SIGTERM, signal.SIGHUP)
 
@@ -41,23 +42,15 @@ def signals_restored():
         signal.signal(sig, handler)
 
 
-@pytest.fixture
-def beeps(monkeypatch):
-    calls = []
-    monkeypatch.setattr(Buzzer, "beep", lambda self, *a, **k: calls.append((a, k)))
-    return calls
-
-
 def free(*numbers):
     for number in numbers:
         LED(number).close()
 
 
-def test_a_disabled_part_can_be_tried_with_the_shipped_config(beeps, capsys):
-    assert try_part.main(["buzzer"]) == 0
-    assert beeps == [((0.2, 0.3), {"n": 3, "background": False})]
+def test_a_disabled_part_can_be_tried_with_the_shipped_config(on_sleep, capsys):
+    assert try_part.main(["led"]) == 0
     assert "done" in capsys.readouterr().out
-    free(BUZZER)
+    free(RED, GREEN)
 
 
 def test_button_prints_every_press(pins, on_sleep, capsys):
@@ -199,29 +192,48 @@ def test_signal_during_a_servo_move_releases(bus, monkeypatch, sig):
     assert bus.log[-1] == OFF and bus.closed == 1
 
 
-@pytest.mark.parametrize("sig", SIGNALS)
-def test_signal_during_the_beeps_silences_the_buzzer(pins, sig):
-    """The real beep of gpiozero, stopped after 50 ms while the buzzer is on."""
-    on = []
-
-    def send():
-        on.append(pins.pin(BUZZER).state)
-        os.kill(os.getpid(), sig)
-
-    timer = threading.Timer(0.05, send)
-    timer.start()
-    try:
-        with pytest.raises(SystemExit):
-            try_part.main(["buzzer"])
-    finally:
-        timer.cancel()
-    # A released pin floats (the mock keeps the last level); the pull-down resistor silences the buzzer.
-    assert on == [True] and pins.pin(BUZZER).function == "input"
-    free(BUZZER)
-
-
 def test_script_runs_by_path_and_shows_help():
     done = subprocess.run(
         [sys.executable, try_part.__file__, "--help"], capture_output=True, text=True, timeout=30
     )
     assert done.returncode == 0 and "duplex" in done.stdout
+
+
+@pytest.mark.parametrize("how, answer", [("enter", "button"), ("button", "button"), ("wait", "none")])
+def test_checkin_by_hand_stays_in_a_temporary_folder(tmp_path, monkeypatch, pins, capsys, how, answer):
+    """The three ways to end it. Audio is disabled, so the messages are only printed."""
+    text = SHIPPED_CONFIG.read_text().replace("recordings/prompts", str(tmp_path / "prompts"))
+    if how == "button":
+        head, tail = text.split("[button]", 1)
+        text = head + "[button]" + tail.replace("enabled = false", "enabled = true", 1)
+    config = tmp_path / "config.toml"
+    config.write_text(text)
+    work = tmp_path / "work"
+    work.mkdir()
+    monkeypatch.setattr(tempfile, "tempdir", str(work))
+    monkeypatch.setattr(checkin, "ANSWER_S", 0.2)
+
+    def outcome_written(*_):
+        end = time.monotonic() + 3
+        while not list(work.glob("*/*.outcome.json")):
+            assert time.monotonic() < end, "no outcome"
+            time.sleep(0.01)
+
+    def select(read, write, error, timeout):
+        if how == "enter":
+            return read, [], []
+        if how == "button":
+            pins.pin(BUTTON).drive_low()
+            pins.pin(BUTTON).drive_high()
+        outcome_written()
+        return [], [], []
+
+    clock = types.SimpleNamespace(sleep=outcome_written, monotonic=time.monotonic)
+    monkeypatch.setattr(try_part, "select", types.SimpleNamespace(select=select))
+    monkeypatch.setattr(try_part.sys, "stdin", types.SimpleNamespace(readline=lambda: "\n"))
+    monkeypatch.setattr(try_part, "time", clock)
+    assert try_part.main(["checkin", "--config", str(config)]) == 0
+    out = capsys.readouterr().out
+    assert "message: question" in out and f'"answer": "{answer}"' in out
+    assert list(work.iterdir()) == []  # the temporary folder is removed
+    free(BUTTON)

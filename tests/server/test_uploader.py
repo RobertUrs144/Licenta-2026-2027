@@ -358,14 +358,18 @@ def test_a_full_disk_does_not_stop_the_others(tmp_path, start, shown, monkeypatc
 
 def test_a_wrong_address_is_noticed(tmp_path, start, answers, caplog):
     answers.fake["POST", "/heartbeat"] = 404
-    start().frame_processed()
+    uploader = start()
+    uploader.frame_processed()
+    uploader.wake()  # the first look may have come before the frame
     wait_for(lambda: "is the address right?" in caplog.text)
 
 
 def test_signs_of_life_stop_with_the_camera(tmp_path, start, answers, monkeypatch):
     monkeypatch.setattr(up, "FRAME_AGE_S", 0.2)
     monkeypatch.setattr(up, "HEARTBEAT_S", 0.05)
-    start().frame_processed()
+    uploader = start()
+    uploader.frame_processed()
+    uploader.wake()
     wait_for(lambda: answers.asked.count(("POST", "/device/heartbeat")) >= 2)
     time.sleep(0.4)
     count = len(answers.asked)
@@ -391,3 +395,161 @@ def test_redirects_are_not_followed(tmp_path, home):
 
     uploader = up.Uploader(tmp_path, "https://example.org", "d_x")
     assert uploader._request(Session(), "POST", "/x").status_code == 302 and seen == [False]
+
+
+# ---------- the check-in: times in memory, and asking who took over ----------
+
+
+def in_memory(**times):
+    return {"fall_at": "2027-01-01T12:00:00Z", "detected_at": "2027-01-01T12:00:02Z", **times}
+
+
+def test_a_fall_that_is_only_in_memory_is_alerted(tmp_path, start, shown):
+    event = str(uuid4())
+    uploader = start()
+    uploader.update(event, **in_memory())
+    wait_for(lambda: shown(event)["state"] == "detected")
+    uploader.update(event, **ESCALATED)
+    wait_for(lambda: shown(event)["state"] == "escalated")
+    assert list(tmp_path.glob("*.outcome.json")) == []
+
+
+def test_ok_only_in_memory_wins_over_a_stale_file(tmp_path, start, shown, answers):
+    event = put(tmp_path, outcome=ESCALATED, clip=True)
+    answers.fake["PUT", f"{event}/clip"] = 500  # the clip is still on its way when the person answers
+    uploader = start()
+    wait_for(lambda: shown(event)["state"] == "escalated")
+    uploader.update(event, **OK)  # the outcome file still says escalated only
+
+    def ok_reported():
+        return json.loads((tmp_path / f"{event}.sent.json").read_text())["report"]["ok_at"]
+
+    wait_for(ok_reported)
+    time.sleep(0.2)
+    answers.fake.clear()
+    del answers.asked[:]
+    uploader.wake()
+    time.sleep(0.4)
+    assert shown(event)["has_clip"] is False
+    assert ("PUT", f"/device/incidents/{event}/clip") not in answers.asked
+
+
+def test_a_changed_report_does_not_wait_for_the_retry_pause(tmp_path, start, shown, answers, monkeypatch):
+    monkeypatch.setattr(up, "_pause", lambda failures: 60)
+    event = put(tmp_path)
+    answers.fake["PUT", event] = 500
+    uploader = start()
+    wait_for(lambda: answers.asked)
+    time.sleep(0.2)
+    assert len(answers.asked) == 1
+    answers.fake.clear()
+    uploader.update(event, **ESCALATED)
+    wait_for(lambda: shown(event)["state"] == "escalated", 2)
+
+
+def test_takeover_is_noticed_and_the_questions_stop(
+    tmp_path, start, shown, client, home, answers, monkeypatch
+):
+    monkeypatch.setattr(up, "FOLLOW_S", 0.1)
+    event = put(tmp_path, outcome=ESCALATED)
+    states = []
+    uploader = start()
+    uploader.on_state = lambda event_id, report, state: states.append(state)
+    uploader.follow(event)
+    uploader.wake()
+    wait_for(lambda: states.count("escalated") >= 3)
+    first = shown(event)
+    assert client.post(f"/v1/incidents/{event}/handle", headers=home[0]).status_code < 300
+    wait_for(lambda: "handled" in states)
+    time.sleep(0.15)
+    count = len(answers.asked)
+    time.sleep(0.4)
+    assert len(answers.asked) == count and states.count("handled") == 1
+    assert shown(event)["escalated_at"] == first["escalated_at"]  # repeating changed nothing
+
+
+def test_following_ends_after_the_time_limit(tmp_path, start, answers, monkeypatch):
+    monkeypatch.setattr(up, "FOLLOW_S", 0.05)
+    monkeypatch.setattr(up, "FOLLOW_MAX_S", 0.4)
+    event = put(tmp_path, outcome=ESCALATED)
+    uploader = start()
+    uploader.follow(event)
+    uploader.wake()
+    asked = ("PUT", f"/device/incidents/{event}")
+    time.sleep(0.7)
+    count = answers.asked.count(asked)
+    assert count >= 3
+    time.sleep(0.3)
+    assert answers.asked.count(asked) == count
+
+
+@pytest.mark.parametrize("code", [422, 500])
+def test_following_a_fall_the_server_rejects_makes_no_busy_loop(tmp_path, start, answers, monkeypatch, code):
+    monkeypatch.setattr(up, "_pause", lambda failures: 60)
+    monkeypatch.setattr(up, "FOLLOW_S", 0.05)
+    passes, real = [], up.Uploader._send_reports
+    monkeypatch.setattr(up.Uploader, "_send_reports", lambda self, s: passes.append(1) or real(self, s))
+    event = put(tmp_path, outcome=ESCALATED)
+    answers.fake["PUT", event] = code
+    uploader = start()
+    uploader.follow(event)
+    uploader.wake()
+    time.sleep(1.0)
+    assert len(passes) <= 5, f"{len(passes)} passes over the folder in 1 s"
+
+
+def test_update_does_not_wait_for_a_hanging_disk(tmp_path, start, monkeypatch):
+    real, stuck, release = Path.write_text, threading.Event(), threading.Event()
+
+    def hang(self, *args, **kwargs):
+        if self.name.endswith(".sent.new"):
+            stuck.set()
+            release.wait(3)
+        return real(self, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "write_text", hang)
+    put(tmp_path)
+    uploader = start()
+    assert stuck.wait(3)
+    timer = threading.Timer(0.5, release.set)
+    timer.start()
+    begin = time.monotonic()
+    uploader.update(str(uuid4()), **in_memory(**ESCALATED))  # the check-in thread calls this
+    taken = time.monotonic() - begin
+    timer.join()
+    assert taken < 0.2, f"update() waited {taken:.2f} s for the disk"
+
+
+def test_a_page_of_another_server_is_no_confirmation(tmp_path, start, shown, monkeypatch):
+    event, real, wrong = put(tmp_path, outcome=ESCALATED), up.Uploader._request, [True]
+
+    def request(self, session, method, path, *args, **kwargs):
+        if wrong[0]:
+            return SimpleNamespace(status_code=200, json=lambda: json.loads("<html>"))
+        return real(self, session, method, path, *args, **kwargs)
+
+    monkeypatch.setattr(up.Uploader, "_request", request)
+    start()
+    time.sleep(0.3)
+    assert not (tmp_path / f"{event}.sent.json").exists()
+    wrong[0] = False
+    wait_for(lambda: shown(event)["state"] == "escalated")
+
+
+def test_im_ok_stops_a_running_upload(tmp_path, start, shown, monkeypatch):
+    event, read, uploader = put(tmp_path, outcome=ESCALATED), up._Clip.read, []
+    (tmp_path / f"{event}.mp4").write_bytes(MP4 + bytes(3_000_000))
+    sent = []
+
+    def spy(self, size=-1):
+        if len(sent) == 2:
+            uploader[0].update(event, ok_at="2027-01-01T12:01:00Z")
+        block = read(self, size)
+        sent.append(len(block))
+        return block
+
+    monkeypatch.setattr(up._Clip, "read", spy)
+    uploader.append(start())
+    wait_for(lambda: shown(event).get("ok_at"))
+    time.sleep(0.3)
+    assert sum(sent) < 1_000_000 and shown(event)["has_clip"] is False

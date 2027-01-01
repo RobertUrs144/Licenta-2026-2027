@@ -3,16 +3,22 @@
 Not for calls: the streaming audio library is chosen in M1b. Nothing is written to disk.
 """
 
+import logging
 import subprocess
+import time
+from pathlib import Path
 
 import numpy as np
 
 from config import AudioConfig
 
+log = logging.getLogger(__name__)
+
 RATE = 48_000
 CHANNELS = 2
 MARGIN_S = 5  # chosen: extra time before a hanging command is killed
 FULL_SCALE = 2**31 - 1
+MESSAGE_MAX_S = 10  # chosen: a spoken message lasts at most 6 s
 
 
 class AudioError(Exception):
@@ -65,3 +71,59 @@ def check(config: AudioConfig) -> None:
     play(config, np.zeros(RATE // 10, np.int32))
     if max(peaks(record(config, 1))) == 0:
         raise AudioError("the microphone sends no signal")
+
+
+class Speaker:
+    """Plays one WAV file at a time without waiting for its end."""
+
+    def __init__(self, config: AudioConfig):
+        self._config = config
+        self._process: subprocess.Popen | None = None
+        self._end = 0.0
+        self.failed = False  # a sound could not be played to its end
+
+    def play(self, path: Path) -> bool:
+        """Returns False if it cannot start. Tried even if the check at the start failed: that check
+        also fails when only the microphone is broken."""
+        self.stop()
+        if not self._config.enabled or not path.exists():
+            return False
+        try:
+            self._process = subprocess.Popen(
+                ["aplay", "-q", "-D", self._config.device, str(path)],
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
+        except OSError as e:
+            log.error("cannot start aplay: %s", e)
+            self.failed = True
+            return False
+        self._end = time.monotonic() + MESSAGE_MAX_S
+        return True
+
+    def playing(self) -> bool:
+        if self._process is None:
+            return False
+        code = self._process.poll()
+        if code is None and time.monotonic() > self._end:
+            log.error("aplay hangs and is stopped")
+            self.failed = True
+            self.stop()
+            return False
+        if code:
+            log.error("aplay failed with code %d", code)
+            self.failed = True
+        if code is not None:
+            self._process = None
+        return self._process is not None
+
+    def stop(self) -> None:
+        process, self._process = self._process, None
+        if process and process.poll() is None:
+            process.kill()
+            try:
+                process.wait(1)
+            except subprocess.TimeoutExpired:  # stuck in the driver; waiting would block the check-in
+                log.error("aplay cannot be stopped")
+                self.failed = True

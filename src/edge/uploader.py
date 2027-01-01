@@ -2,9 +2,10 @@
 
 The event folder is the queue, so nothing is lost by a power cut or without a connection:
   <id>.json          the fall, written by events.py and never changed
-  <id>.outcome.json  escalated_at and ok_at, written by the incident logic (M5)
+  <id>.outcome.json  escalated_at and ok_at, written by checkin.py
   <id>.mp4           the clip
   <id>.sent.json     written here: what the server has confirmed
+The falls of this run are also kept in memory, so that a full disk stops no alert.
 Two threads, so that a slow clip delays neither the next fall nor the signs of life.
 Imports nothing from the detector, so that it can be tested against the real server.
 """
@@ -15,6 +16,7 @@ import os
 import random
 import threading
 import time
+from collections.abc import Callable
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -29,9 +31,11 @@ RETRY_MAX_S = 60
 LOGIN_RETRY_S = 300  # the server does not accept the key: somebody has to repair it
 CLIP_WAIT_S = 5  # how often to look for a clip that is still being written
 CLIP_MISSING_S = 120  # after this long it is not expected any more
+FOLLOW_S, FOLLOW_MAX_S = 5, 3600  # how often, and how long, to ask whether a caregiver took over
 STOP_LIMIT_S = 2
 TIMEOUT, CLIP_TIMEOUT = (5, 10), (5, 60)  # seconds to connect and to wait for an answer
 
+SCHEMA = 1
 TIMES = ("fall_at", "detected_at", "escalated_at", "ok_at")
 
 
@@ -74,9 +78,50 @@ def _load(path: Path) -> dict:
     return data if isinstance(data, dict) else {}
 
 
+class _Clip:
+    """A file that stops in the middle of the upload when it may no longer leave the home."""
+
+    def __init__(self, path: Path, allowed: Callable[[], bool]):
+        self._file, self._allowed = open(path, "rb"), allowed
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_):
+        self._file.close()
+
+    def __len__(self) -> int:
+        return os.fstat(self._file.fileno()).st_size
+
+    def __iter__(self):  # requests sends only objects with this method as a stream
+        while block := self.read(65536):
+            yield block
+
+    def read(self, size: int = -1) -> bytes:
+        if not self._allowed():
+            raise Failed("the person is fine, so the upload is stopped")
+        return self._file.read(size)
+
+
 def _pause(failures: int) -> float:
     """1, 2, 4 ... seconds, with a random part so that devices do not all return at once."""
     return min(RETRY_MAX_S, 2 ** min(failures - 1, 10)) * random.uniform(0.5, 1)
+
+
+def stored_falls(folder: Path) -> list[tuple[str, dict]]:
+    """The falls in the event folder with their outcome, in the form the server expects."""
+    found = []
+    for path in folder.glob("*.json"):
+        if "." in path.stem:  # .outcome or .sent
+            continue
+        event = _load(path)
+        if event.get("type") != "fall":
+            continue
+        outcome = _load(path.with_name(f"{path.stem}.outcome.json"))
+        report = {"schema": event.get("schema"), "type": "fall"}
+        report |= {name: event.get(name) or outcome.get(name) for name in TIMES}
+        found.append((path.stem, report))
+    return found
 
 
 class Uploader:
@@ -87,10 +132,16 @@ class Uploader:
         self._folder, self._url, self._key = folder, url.rstrip("/"), key
         self._last_frame = float("-inf")
         self._next_heartbeat = 0.0
-        # (kind, event id): (failures so far, time of the next attempt)
-        self._later: dict[tuple[str, str], tuple[int, float]] = {}
+        # (kind, event id): (failures so far, time of the next attempt, the report that failed)
+        self._later: dict[tuple[str, str], tuple[int, float, dict]] = {}
         self._missing: dict[str, float] = {}  # event id: since when its clip is awaited
-        self._files = threading.Lock()  # for <id>.sent.json
+        self._files = threading.Lock()  # for writing <id>.sent.json
+        self._lock = threading.Lock()  # for the next three; never held while the disk is used
+        self._memory: dict[str, dict] = {}  # event id: times that are newer than the files
+        self._notes: dict[str, dict] = {}  # event id: content of <id>.sent.json
+        self._followed: dict[str, tuple[float, float]] = {}  # event id: next question, end
+        # Called with (event id, report, state) after every answer of the server, in our thread.
+        self.on_state: Callable[[str, dict, str], None] = lambda *_: None
         self._stop = threading.Event()
         self._wake = {"reports": threading.Event(), "clips": threading.Event()}
         self._threads = [
@@ -102,7 +153,7 @@ class Uploader:
             ),
         ]
 
-    # ---------- called from the frame loop: both only set a value ----------
+    # ---------- called from other threads: they only set values ----------
 
     def frame_processed(self) -> None:
         self._last_frame = time.monotonic()
@@ -111,6 +162,18 @@ class Uploader:
         """Something new lies in the folder."""
         for event in self._wake.values():
             event.set()
+
+    def update(self, event_id: str, **times: str) -> None:
+        """Sends these times at once, whether or not they could be stored."""
+        with self._lock:
+            self._memory.setdefault(event_id, {}).update(times)
+        self.wake()
+
+    def follow(self, event_id: str) -> None:
+        """Asks the server again and again, until a caregiver has taken over the fall."""
+        now = time.monotonic()
+        with self._lock:
+            self._followed[event_id] = (now + FOLLOW_S, now + FOLLOW_MAX_S)
 
     def start(self) -> None:
         for thread in self._threads:
@@ -173,29 +236,31 @@ class Uploader:
         return answer
 
     def _events(self) -> list[tuple[str, dict]]:
-        """All falls with their outcome, the newest first: it is the most urgent."""
-        found = []
-        for path in self._folder.glob("*.json"):
-            if "." in path.stem:  # .outcome or .sent
-                continue
-            event = _load(path)
-            if event.get("type") != "fall":
-                continue
-            outcome = _load(path.with_name(f"{path.stem}.outcome.json"))
-            report = {"schema": event.get("schema"), "type": "fall"}
-            report |= {name: event.get(name) or outcome.get(name) for name in TIMES}
-            found.append((path.stem, report))
-        return sorted(found, key=lambda item: str(item[1]["detected_at"]), reverse=True)
+        """All falls, the newest first: it is the most urgent. Memory wins over the files."""
+        found = dict(stored_falls(self._folder))
+        with self._lock:
+            for event_id, times in self._memory.items():
+                empty = {"schema": SCHEMA, "type": "fall", **dict.fromkeys(TIMES)}
+                found[event_id] = {**found.get(event_id, empty), **times}
+        return sorted(found.items(), key=lambda item: str(item[1]["detected_at"]), reverse=True)
 
     def _sent(self, event_id: str) -> dict:
-        return _load(self._folder / f"{event_id}.sent.json")
+        stored = _load(self._folder / f"{event_id}.sent.json")
+        with self._lock:
+            return {**stored, **self._notes.get(event_id, {})}
 
     def _note(self, event_id: str, **values) -> None:
         path = self._folder / f"{event_id}.sent.json"
         with self._files:
+            with self._lock:
+                self._notes.setdefault(event_id, {}).update(values)
+                notes = dict(self._notes[event_id])
             part = path.with_suffix(".new")
-            part.write_text(json.dumps({**_load(path), **values}), encoding="utf-8")
-            os.replace(part, path)
+            try:
+                part.write_text(json.dumps({**_load(path), **notes}), encoding="utf-8")
+                os.replace(part, path)
+            except OSError as e:  # after a restart it is sent again, which does no harm
+                log.error("%s could not be written: %s", path.name, e)
 
     def _each(self, kind: str, send, events: list) -> float:
         """Calls send() for every event that is due. Returns the seconds until the next retry."""
@@ -203,37 +268,71 @@ class Uploader:
             if self._stop.is_set():
                 break
             key = (kind, event_id)
-            failures, due = self._later.get(key, (0, 0.0))
-            if time.monotonic() < due:
+            failures, due, failed = self._later.get(key, (0, 0.0, report))
+            if time.monotonic() < due and failed == report:  # a changed report never waits
                 continue
             try:
                 send(event_id, report)
                 self._later.pop(key, None)
             except (Failed, OSError) as e:  # OSError: the disk is full, or a file has just gone
-                self._later[key] = (failures + 1, time.monotonic() + _pause(failures + 1))
+                self._later[key] = (failures + 1, time.monotonic() + _pause(failures + 1), report)
                 if not failures:
                     log.error("%s of fall %s: %s; trying again later", kind, event_id, e)
-        waiting = [due for (k, _), (_, due) in self._later.items() if k == kind]
+        waiting = [due for (k, _), (_, due, _) in self._later.items() if k == kind]
         return max(0.05, min(waiting) - time.monotonic()) if waiting else HEARTBEAT_S
 
+    def _due_questions(self) -> set[str]:
+        """Followed falls whose state is asked now. Moves every due time on, whatever then happens."""
+        now = time.monotonic()
+        with self._lock:
+            self._followed = {i: (due, end) for i, (due, end) in self._followed.items() if now < end}
+            due_now = {i for i, (due, _) in self._followed.items() if now >= due}
+            for event_id in due_now:
+                self._followed[event_id] = (now + FOLLOW_S, self._followed[event_id][1])
+        return due_now
+
+    def _unfollow(self, event_id: str) -> None:
+        with self._lock:
+            self._followed.pop(event_id, None)
+
     def _send_reports(self, session) -> float:
+        ask_again = self._due_questions()
+
         def send(event_id: str, report: dict) -> None:
             sent = self._sent(event_id)
-            if report in (sent.get("report"), sent.get("refused")):
+            if report == sent.get("refused"):
+                return
+            if report == sent.get("report") and event_id not in ask_again:
                 return
             answer = self._request(session, "PUT", f"/device/incidents/{event_id}", json=report)
             if answer.status_code == 200:
-                self._note(event_id, report=report)
-                log.info("fall %s reported", event_id)
-                self._wake["clips"].set()
+                # The state is read first: a page of some other server is no confirmation.
+                try:
+                    state = answer.json()["state"]
+                except (ValueError, KeyError, TypeError):
+                    raise Failed("the answer is not from our server") from None
+                if report != sent.get("report") or state != sent.get("state"):
+                    self._note(event_id, report=report, state=state)
+                if report != sent.get("report"):
+                    log.info("fall %s reported: %s", event_id, state)
+                    self._wake["clips"].set()
+                if state in ("handled", "closed") or report["ok_at"]:
+                    self._unfollow(event_id)
+                self.on_state(event_id, report, state)
             elif answer.status_code == 422:
                 # Repeating it would not help. A new outcome makes a new report, which is tried.
                 self._note(event_id, refused=report)
+                self._unfollow(event_id)
                 log.error("the server cannot use fall %s: %s", event_id, answer.text[:200])
             else:  # also for a wrong address: nothing is given up because of a wrong setting
                 raise Failed(f"unexpected answer {answer.status_code}")
 
         retry = self._each("report", send, self._events())
+        with self._lock:
+            # A fall that waits after an error is not asked about before its next attempt.
+            due = [t for i, (t, _) in self._followed.items() if ("report", i) not in self._later]
+        if due:
+            retry = min(retry, max(0.05, min(due) - time.monotonic()))
         now = time.monotonic()
         if now - self._last_frame >= FRAME_AGE_S:
             return min(retry, FRAME_AGE_S)  # soon again, because the camera may come back
@@ -244,11 +343,22 @@ class Uploader:
             self._next_heartbeat = now + HEARTBEAT_S
         return min(retry, max(0.1, self._next_heartbeat - time.monotonic()))
 
+    def _is_fine(self, event_id: str) -> bool:
+        """ "I'm OK" was pressed, perhaps only milliseconds ago."""
+        with self._lock:
+            return bool(self._memory.get(event_id, {}).get("ok_at"))
+
     def _may_leave(self, event_id: str, report: dict, sent: dict) -> bool:
         """Only after an escalation that the server knows, and never after "I'm OK"."""
         outcome = _load(self._folder / f"{event_id}.outcome.json")  # read now: it may be seconds old
-        escalated = report["escalated_at"] and not report["ok_at"] and not outcome.get("ok_at")
-        return bool(escalated and sent.get("report") == report and not sent.get("clip"))
+        if (
+            report["ok_at"]
+            or outcome.get("ok_at")
+            or self._is_fine(event_id)
+            or sent.get("state") == "dismissed"
+        ):
+            return False
+        return bool(report["escalated_at"] and sent.get("report") == report and not sent.get("clip"))
 
     def _send_clips(self, session) -> float:
         awaited = False
@@ -266,7 +376,7 @@ class Uploader:
                     log.error("fall %s has no clip", event_id)
                 awaited = True
                 return
-            with open(clip, "rb") as file:
+            with _Clip(clip, lambda: not self._is_fine(event_id)) as file:
                 answer = self._request(
                     session,
                     "PUT",

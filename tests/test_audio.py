@@ -1,6 +1,8 @@
 import builtins
+import dataclasses
 import io
 import subprocess
+import types
 
 import numpy as np
 import pytest
@@ -106,3 +108,97 @@ def test_check_does_not_record_if_playback_fails(sound):
     with pytest.raises(audio.AudioError):
         audio.check(CONFIG)
     assert len(sound.calls) == 1
+
+
+# ---------- Speaker: plays a recorded message without waiting ----------
+
+
+class Process:
+    def __init__(self, command):
+        self.command, self.code, self.killed, self.waited = command, None, False, False
+        self.stuck = False
+
+    def poll(self):
+        return self.code
+
+    def kill(self):
+        self.killed, self.code = True, -9
+
+    def wait(self, timeout):
+        self.waited = True
+        if self.stuck:
+            raise subprocess.TimeoutExpired("aplay", timeout)
+
+
+@pytest.fixture
+def started(monkeypatch, sound):
+    made = []
+
+    def popen(command, **options):
+        assert set(options) == {"stdin", "stdout", "stderr"}
+        made.append(Process(command))
+        return made[-1]
+
+    monkeypatch.setattr(sound, "Popen", popen)
+    return made
+
+
+@pytest.fixture
+def message(tmp_path):
+    path = tmp_path / "told.wav"
+    path.touch()
+    return path
+
+
+def test_speaker_plays_without_waiting_and_replaces_the_running_message(started, message):
+    speaker = audio.Speaker(CONFIG)
+    assert not speaker.playing()
+    speaker.stop()
+    assert speaker.play(message) and speaker.playing()
+    assert started[0].command == ["aplay", "-q", "-D", "plughw:0,0", str(message)]
+    assert speaker.play(message)
+    assert started[0].killed and started[0].waited and not started[1].killed
+    speaker.stop()
+    speaker.stop()
+    assert started[1].killed and not speaker.playing()
+
+
+@pytest.mark.parametrize("code", [0, 1])
+def test_speaker_notices_the_end_and_logs_a_failure_once(started, message, caplog, code):
+    speaker = audio.Speaker(CONFIG)
+    speaker.play(message)
+    started[0].code = code
+    assert not speaker.playing() and not speaker.playing()
+    assert caplog.text.count("aplay failed") == code
+
+
+@pytest.mark.parametrize("why", ["disabled", "no file", "no aplay"])
+def test_speaker_says_that_it_cannot_start(sound, tmp_path, message, why):
+    config = dataclasses.replace(CONFIG, enabled=why != "disabled")
+    if why == "no aplay":
+        sound.errors["aplay"] = FileNotFoundError("aplay")
+    speaker = audio.Speaker(config)
+    assert speaker.play(tmp_path / "gone.wav" if why == "no file" else message) is False
+    assert not speaker.playing() and sound.played == []
+
+
+@pytest.mark.parametrize("stuck", [False, True], ids=["killed", "stuck in the driver"])
+def test_a_hanging_message_is_stopped(started, message, monkeypatch, caplog, stuck):
+    now = [0.0]
+    monkeypatch.setattr(audio, "time", types.SimpleNamespace(monotonic=lambda: now[0]))
+    speaker = audio.Speaker(CONFIG)
+    speaker.play(message)
+    started[0].stuck = stuck
+    now[0] = audio.MESSAGE_MAX_S
+    assert speaker.playing() and not speaker.failed
+    now[0] += 0.1
+    assert not speaker.playing() and speaker.failed and started[0].killed
+    assert "hangs" in caplog.text
+    assert speaker.play(message)  # the next message is tried
+
+
+def test_a_failing_message_is_remembered(started, message):
+    speaker = audio.Speaker(CONFIG)
+    speaker.play(message)
+    started[0].code = 1
+    assert not speaker.playing() and speaker.failed

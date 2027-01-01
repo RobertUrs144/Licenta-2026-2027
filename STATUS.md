@@ -71,13 +71,16 @@ Build
 
 ## M5 Client and incident resolution (O4, O6), intervals 06-07
 Prepare
-- [ ] ADR `push-alerts`; Expo development build runs on my Android phone
+- [ ] ADR `push-alerts`; Expo development build runs in the Android emulator; web version opens on my iPhone
 Build
-- [ ] When an event cannot be stored (disk full): still alert, or stop the signs of life
-- [ ] After a restart the Pi settles open falls itself: without an "I'm OK" it escalates, and the saved clip is sent
+- [x] When an event cannot be stored (disk full) it is still sent, from memory
+- [x] After a restart the Pi settles open falls itself: without an "I'm OK" it escalates, and the saved clip is sent
 - [ ] Before `[server]` is enabled: I empty `recordings/events/`, or the falls of my tests alert the caregivers
-- [ ] Incident state machine on the Pi: fall, voice question, wait, dismiss or escalate, with tests
-- [ ] Spoken "Are you okay?" prompt, buzzer, LED, "I'm OK" button
+- [x] Incident state machine on the Pi: fall, voice question, wait, dismiss or escalate, with tests
+- [x] Spoken question, LED and "I'm OK" button, tested with simulated parts
+- [ ] I record the 8 messages in Romanian and English (`adr/edge/incident-check-in.md`, texts in `STEP.md`)
+- [ ] Speech as an answer: test with phone recordings, then decide
+- [ ] The app also runs in the browser; on the iPhone with normal alerts from the home screen (to be checked)
 - [ ] App: login, device status, incident list, event clip playback
 - [ ] Push alert when the app is closed, without personal data in the push
 - [ ] Manual pan-tilt control from the app
@@ -87,10 +90,10 @@ The 50 trial runs need the parts, so they are in M5b.
 Moved here from M1, M3 and M5, because all of it needs me at the Pi. M6 and M7 cannot be measured without the microphone and amplifier, so this block comes before them.
 Parts
 - [ ] Pin plan checked against the pinout and the modules (`hardware/pin-plan.md`, unverified)
-- [ ] Button, buzzer, LED connected, `try_part.py` passed, enabled (parts not here yet)
+- [ ] Button and LED connected, `try_part.py` passed, enabled (parts not here yet)
 - [ ] Microphone INMP441 and amplifier MAX98357A connected, `speaker`, `mic` and `duplex` passed, enabled (parts not here yet)
 - [ ] Pan-tilt with separate 5 V supply connected, limits set after the mechanical check, `pan` and `tilt` passed, enabled (parts not here yet)
-- [ ] Crash check: does the buzzer or a servo stop when the program is killed?
+- [ ] Crash check: does a servo or a sound stop when the program is killed?
 Falls (mattress, another adult present; the fall limits stay frozen until then)
 - [ ] Live try on the Pi: one fall on the mattress gives one event and one clip
 - [ ] On the Pi: effect of writing a clip on the FPS
@@ -105,6 +108,7 @@ Early voice delay test (feasibility check from the risk list in `proiect.md`, no
 - [ ] CPU cost of echo cancellation and Opus while the detector runs
 - [ ] I decide whether the voice design stays or changes
 Alarm and answer (targets from `proiect.md`: prompt within 2 s, 15 s to answer, alert in the app within 5 s)
+- [ ] Android phone borrowed; alarm sound tested, also in silent mode
 - [ ] 50 trial runs: prompt delay, escalation time, button reliability, missed escalations, Wilson intervals
 - [ ] False alarms with and without the voice check
 Pan-tilt tracking
@@ -142,7 +146,7 @@ Prepare
 - [ ] ADRs: `scenarios-a-b-c-d`, `power-and-power-measurement`, `filesystem-resilience`
 - [ ] O1 criteria without UPS and cooler decided
 - [ ] USB-C power meter available
-- [ ] Program starts on boot and restarts after any error code; the service needs a writable working directory (lgpio) and must switch the LED and buzzer off after a crash
+- [ ] Program starts on boot and restarts after any error code; the service needs a writable working directory (lgpio) and must switch the LED off after a crash
 Measure
 - [ ] Power budget table: idle and peak current
 - [ ] Scenario B: 60 minutes with camera, detection and voice; temperature, clock, throttling, power, FPS per 1 s window. This is the O2 acceptance run
@@ -172,7 +176,9 @@ If time runs short, cut the FP16/INT8 comparison first.
 - [ ] evaluare.md: third transport to HTTP file transfer; Scenario C and O1 criteria without UPS; battery runtime; add a metric for O6; remove Sensor Reliability and Scenario D, and the sensor tasks in O2 and Scenario B
 - [ ] literatura.md: contribution 4 (UPS comparison); transport names in contribution 3 and Paper 10; UPS wording in Paper 09; Paper 08 (microclimate sensors) no longer supports a component
 - [ ] evaluare.md: O1 pass criterion and Scenario B without active cooling; ambient temperature without a thermometer
-- [ ] proiect.md, Video Path: clips are sent only after an escalation, not when a fall is detected; "I'm OK" is one button
+- [ ] proiect.md, Video Path: clips are sent only after an escalation, not when a fall is detected; "I'm OK" is one button; no buzzer and no alarm sound, only the voice (O4, hardware list, scope)
+- [ ] evaluare.md, Alert Verification: answer by button or voice, 15 s from the end of the question, one recorder for the time until the phone alerts
+- [ ] literatura.md, contribution 2: dismissal by voice only if the speech test passes
 - [ ] README.md: SHT4x and Active Cooler mentions; OS release after the M1 check
 
 ## Planning

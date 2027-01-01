@@ -1,4 +1,4 @@
-# Local parts: button, buzzer, LED, audio devices and servos
+# Local parts: button, LED, audio devices and servos
 
 - **Status:** Accepted
 - **Date:** 2026-12-31
@@ -28,7 +28,7 @@ gpiozero with lgpio, smbus2, and arecord/aplay for tests and fixed prompts only.
 - The device has no push-to-talk button; the person at home talks hands-free.
 - Servo pulses are clamped to the configured limits, which must lie inside fixed limits in the code.
 - Opening the servo driver moves nothing. Servos are released after every move and on exit.
-- The buzzer only sounds in finite patterns.
+- There is no buzzer; the device only speaks. (Changed and approved by user, 2027-01-01)
 - Every audio call has a time limit. Test recordings are never written to disk.
 - Servo moves never run in the frame loop.
 
@@ -41,8 +41,7 @@ gpiozero with lgpio, smbus2, and arecord/aplay for tests and fixed prompts only.
 - Microphone and amplifier at the same time, pin state after a crash, CPU and power: to be checked or measured on the Pi.
 
 ## Consequences
-- The buzzer needs an external pull-down resistor.
-- Software cannot detect missing wiring of the button, buzzer, LED, speaker or servos.
+- Software cannot detect missing wiring of the button, LED, speaker or servos.
 - `docs/proiect.md` needs edits: one button instead of several.
 - Boot settings change (I2C, sound overlay); record them before any later measurement.
 

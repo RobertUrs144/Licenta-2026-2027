@@ -11,7 +11,6 @@
 | I2S data out | 21 | 40 | To MAX98357A DIN |
 | Amplifier on/off (MAX98357A SD) | 16 | 36 | Set by the `googlevoicehat-soundcard` overlay (read from the installed file); not GPIO4 |
 | "I'm OK" button | 17 | 11 | To GND, internal pull-up |
-| Buzzer | 22 | 15 | Through a transistor, not directly from the pin; add a pull-down resistor on the transistor input, because the pin floats when the program is not running |
 | LED red / green | 23 / 24 | 16 / 18 | One resistor per colour; note whether it is common cathode or common anode |
 
 - Keep free: GPIO 0/1 (HAT ID), 14/15 (serial), 7-11 (SPI).

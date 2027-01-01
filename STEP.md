@@ -1,7 +1,7 @@
 # STEP
 
 ## Doing
-M5: questions. Of M4 only the installation on Azure is left
+M5, Pi half: check-in written; next the phone app. Of M4 only the installation on Azure is left
 
 ## Done last
 Fall rule tuned on UR Fall, limits frozen, 320x256 confirmed
@@ -10,7 +10,10 @@ Fall rule tuned on UR Fall, limits frozen, 320x256 confirmed
 M4: questions and ADRs for the server. The parts, the fall recordings and the early voice test are grouped in M5b, before M6
 
 ## Before the app is started
-- [ ] Claude asks me for the GitHub repositories that I want to give as help for the phone app and the web app
+- [x] GitHub repositories received (2027-01-01), for the look only. No code is copied:
+  - React Bits (MIT + Commons Clause: its components must not be redistributed) and GSAP (own "no charge" license): do not fit AGPL-3.0, browser only
+  - Lenis (MIT): allowed, but browser only
+  - Similar effects are built with Reanimated, for the phone and the browser
 
 ## Blockers
 None
@@ -29,11 +32,28 @@ None
 - [ ] `venv/bin/python eval/scripts/record_scenario.py --list`, then one number at a time. Another adult present
 - [ ] Copy `recordings/m3-local/` to the PC as a backup
 
+### M5: messages that I record
+One file per message, quiet room, phone 20-30 cm away, slow and clear, at most 6 s. Not in git; backup on the PC.
+
+| File | Romanian (`recordings/prompts/ro/`) | English (`recordings/prompts/en/`) |
+|---|---|---|
+| `question.wav` | Sunteți bine? Dacă da, apăsați butonul. | Are you okay? If so, press the button. |
+| `question_voice.wav` | Sunteți bine? Apăsați butonul sau spuneți: sunt bine. | Are you okay? Press the button or say: I'm fine. |
+| `cancelled.wav` | Bine. Am oprit alarma. | All right. The alarm is cancelled. |
+| `told.wav` | Am trimis alerta îngrijitorilor. | I have sent the alert to your caregivers. |
+| `reminder.wav` | Alerta este trimisă. Dacă sunteți bine, apăsați butonul. | The alert has been sent. If you are okay, press the button. |
+| `not_reached.wav` | Nu pot anunța îngrijitorii acum. Încerc în continuare. | I cannot reach your caregivers now. I will keep trying. |
+| `handled.wav` | Un îngrijitor a văzut alerta și se ocupă. | A caregiver has seen the alert and is taking care of it. |
+| `told_ok.wav` | Le spun îngrijitorilor că sunteți bine. | I will tell your caregivers that you are okay. |
+
+Convert each one: `ffmpeg -i question.m4a -af "loudnorm=I=-16:TP=-1.5,adelay=300" -ar 48000 -ac 1 -c:a pcm_s16le question.wav`
+- [ ] Recorded and converted; then `venv/bin/python src/edge/try_part.py checkin` shows no missing message
+
 ### M5b, when the parts arrive (one part at a time, power off while wiring)
 - [ ] Pin plan checked with Claude first
 - [ ] `sudo raspi-config nonint do_i2c 0` and `echo "dtoverlay=googlevoicehat-soundcard" | sudo tee -a /boot/firmware/config.txt`, then reboot
 - [ ] `arecord -l; aplay -l; i2cdetect -y 1`, then set the audio device in `config.toml`
-- [ ] `venv/bin/python src/edge/try_part.py button` (then `buzzer`, `led`, `speaker`, `mic`, `duplex`, `pan`, `tilt`)
+- [ ] `venv/bin/python src/edge/try_part.py button` (then `led`, `speaker`, `mic`, `duplex`, `pan`, `tilt`, `checkin`)
 - [ ] After each passed test: `enabled = true` in `config.toml`, take the part out of `test_shipped_config_has_the_part_disabled`, then `--verify-hardware`
 
 ## Open questions
@@ -99,6 +119,10 @@ Answers I gave in the setup session. They become binding ADRs only after I appro
 | Microphone in the check-in | Listens only during the 15 s after the question; the sound never leaves the device |
 | Sound after a fall | No buzzer, only the voice |
 | After the alert | The device says that the caregivers were told, and when one takes over; the button still works, tells them and deletes the video |
+| Message after the alert | "I have sent the alert to your caregivers", because nobody knows yet whether a phone rang; one reminder after 1 minute if nobody has taken over |
+| Devices for the app | Android app (developed in the Android Studio emulator with Google Play, not BlueStacks) and the web version on the home screen of my iPhone. No paid Apple programme. The loud alarm exists only in the Android app |
+| Real phone for the tests | I borrow an Android phone for a few days: 50 alarm trials (M5b) and the phone subset of M7 |
+| Look of the app | Calm animations of our own (Reanimated) in the style of React Bits, GSAP and Lenis; in an alert only what is needed |
 | Phone alert | Like an alarm: loud, repeated, own channel. Offline notices stay quiet |
 | TURN relay | Only for devices and for caregivers linked to a device |
 | False alarms in the history | Listed as dismissed by the person, without a notification or video |
@@ -140,3 +164,4 @@ These replace the Firebase, UPS and pan-tilt parts of `plan-claude-code-thesis-e
 - 2027-01-01: edge uploader and deployment files written; rough local check: server and database about 115 MB together with 20 busy clients (not a thesis measurement)
 - 2027-01-01: M5 started with the questions
 - 2027-01-01: eight M5 questions answered; a web version of the app is new in the scope
+- 2027-01-01: check-in design approved and built with simulated parts; buzzer removed from the project
