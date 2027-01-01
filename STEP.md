@@ -1,7 +1,7 @@
 # STEP
 
 ## Doing
-M4: questions answered, design next
+M4: design approved; server code and its tests
 
 ## Done last
 Fall rule tuned on UR Fall, limits frozen, 320x256 confirmed
@@ -87,6 +87,8 @@ Answers I gave in the setup session. They become binding ADRs only after I appro
 | Clip storage | Deleted from the server after 7 days; the event without video stays |
 | Alerts | All linked caregivers at once; the others see who is handling it |
 | Device offline | Shown in the app, notification after 5 minutes without contact; falls are stored on the device and sent later |
+| "I'm OK" after the upload | The server deletes the clip at once; the incident stays visible |
+| TURN relay | Only for devices and for caregivers linked to a device |
 | False alarms in the history | Listed as dismissed by the person, without a notification or video |
 | Model conversion | On the Pi, in an environment separate from the edge venv |
 | Audio parts | INMP441 microphone + MAX98357A amplifier (I2S) |
@@ -121,3 +123,5 @@ These replace the Firebase, UPS and pan-tilt parts of `plan-claude-code-thesis-e
 - 2027-01-01: UR Fall tuned and compared; 320x256 and the fall limits frozen before the local test
 - 2027-01-01: everything that needs me at the Pi (parts, live try, 50 scenarios, 24 h run, early voice test, 50 alarm trials, tracking) moved to a new milestone M5b, before M6
 - 2027-01-01: M4 started; eight questions answered
+- 2027-01-01: M4 design and four cloud ADRs approved; PostgreSQL 17 installed on the Pi for the server tests, service disabled
+- 2027-01-01: M4 server written, tested and reviewed for security; not deployed

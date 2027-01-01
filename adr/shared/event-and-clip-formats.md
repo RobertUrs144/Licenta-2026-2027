@@ -20,6 +20,7 @@ Raw frames in memory at 10 per second, then an H.264 MP4 through PyAV.
 
 ## Rules
 - The event file `<id>.json` is written first and never edited: `schema`, `id` (random), `type` = "fall", `fall_at` and `detected_at` in UTC.
+- Two more files per fall, replaced atomically: `<id>.outcome.json` (`escalated_at`, `ok_at`; written by the incident logic of M5) and `<id>.sent.json` (what the server has confirmed; written by the uploader). (Approved by user, 2027-01-01)
 - The clip is `<id>.mp4` in the same folder, written under a temporary name and then renamed: if it exists, it is complete.
 - The clip covers 10 s before to 10 s after the drop.
 - Frames reach the disk only after an alarm. A clip that fails never stops detection and never delays the alarm.
@@ -29,7 +30,7 @@ Raw frames in memory at 10 per second, then an H.264 MP4 through PyAV.
 - Clip size, encoding time and effect on FPS: to be measured.
 
 ## Consequences
-M4 decides on upload, device identity and how long clips are kept. Until then clips stay on the device and are deleted by hand.
+Upload, device identity and deletion are in `adr/cloud/`. Until the evaluation is finished, clips stay on the device and are deleted by hand.
 
 ## Open questions
-- Is the clip uploaded at detection or at escalation? (M4)
+None. The clip is uploaded only at escalation (`adr/cloud/clip-storage-and-retention.md`).

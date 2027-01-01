@@ -57,13 +57,13 @@ Measure
 ## M4 Self-hosted backend: API, database, login, event clips, interval 06
 Prepare
 - [ ] Cloud VM chosen: provider, region, cost
-- [ ] ADRs: `backend-and-database`, `authentication-and-access-rules`, `relay-and-turn-hosting`, `clip-storage-and-retention`, `security-secrets-and-data`
+- [x] ADRs: `backend-and-database`, `authentication-and-access-rules`, `relay-and-turn-hosting`, `clip-storage-and-retention` (includes secrets and personal data)
 Build
-- [ ] FastAPI and PostgreSQL: data model, migrations, tests
-- [ ] Login for caregivers and devices; access rules tested, including refused access
-- [ ] API for events, device status and event clips; clips deleted after the chosen period
+- [x] FastAPI and PostgreSQL: data model, migrations, tests
+- [x] Login for caregivers and devices; access rules tested, including refused access
+- [x] API for events, device status and event clips; clips deleted after the chosen period
 - [ ] Edge service: sends events, stores them locally and retries when the network is down
-- [ ] Signalling for WebRTC calls
+- [x] Signalling for calls, the same for all three transports
 - [ ] coturn installed and tested
 - [ ] HTTPS, firewall, database backup; no secrets in the repo
 - [ ] Deployment steps documented and repeatable
@@ -168,6 +168,7 @@ If time runs short, cut the FP16/INT8 comparison first.
 - [ ] evaluare.md: third transport to HTTP file transfer; Scenario C and O1 criteria without UPS; battery runtime; add a metric for O6; remove Sensor Reliability and Scenario D, and the sensor tasks in O2 and Scenario B
 - [ ] literatura.md: contribution 4 (UPS comparison); transport names in contribution 3 and Paper 10; UPS wording in Paper 09; Paper 08 (microclimate sensors) no longer supports a component
 - [ ] evaluare.md: O1 pass criterion and Scenario B without active cooling; ambient temperature without a thermometer
+- [ ] proiect.md, Video Path: clips are sent only after an escalation, not when a fall is detected; "I'm OK" is one button
 - [ ] README.md: SHT4x and Active Cooler mentions; OS release after the M1 check
 
 ## Planning

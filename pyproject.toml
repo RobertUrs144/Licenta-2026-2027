@@ -1,11 +1,14 @@
 [tool.pytest.ini_options]
 pythonpath = ["src/edge", "eval/scripts"]
 testpaths = ["tests"]
+# The server tests need venv-server:
+#   venv-server/bin/pytest -c tests/server/pytest.ini tests/server
+addopts = "--ignore=tests/server"
 
 [tool.ruff]
 line-length = 110
 target-version = "py313"
-src = ["src/edge", "eval/scripts"]
+src = ["src/edge", "src/server", "eval/scripts"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
