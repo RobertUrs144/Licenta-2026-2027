@@ -54,22 +54,23 @@ From the risk list in `proiect.md`. It is a feasibility check, not a thesis resu
 ## M3 Detection logic and evaluation on UR Fall (O2, O6), intervals 04-05
 Prepare
 - [x] ADRs: `dataset-ur-fall`, `local-fall-scenarios`, `metrics-and-thresholds` (O2), `event-and-clip-formats`
-- [ ] UR Fall: source and terms checked, downloaded outside git, checksums stored
+- [x] UR Fall: source and terms checked, downloaded outside git, checksums stored
 - [ ] After the servos arrive: ADR `pan-tilt-control-and-tracking`, metric and target for O6
 Build
 - [x] Fall rule (fallen / not fallen), with tests
 - [x] Scripts: dataset download, boxes per image size, tuning with 5 folds, comparison of the sizes
 - [ ] Motion gating or frame skipping, only if M2 shows that it is needed
-- [x] Event clip saved on the device when a fall is detected (tested without the camera; detection stays off until the limits are tuned)
+- [x] Event clip saved on the device when a fall is detected (tested without the camera)
+- [ ] Live try on the Pi: one fall on the mattress gives one event and one clip
 - [x] Recorder for the 50 local scenarios (`record_scenario.py`), tested without the camera
 - [ ] On the Pi: effect of writing a clip on the FPS
 - [ ] After the servos arrive: pan-tilt auto-tracking; detection behaviour defined while the camera moves
 Measure
-- [ ] UR Fall: frame-level precision, recall and F1; event-level sensitivity and specificity
-- [ ] Fall limits frozen and committed before the local test
+- [x] UR Fall: frame-level precision, recall and F1; event-level sensitivity and specificity
+- [x] Fall limits frozen and committed before the local test
 - [ ] 50 local scenarios performed by me (25 falls, 25 everyday actions): results and detection delay
 - [ ] False alarms per day: 24 hours in total
-- [ ] Accuracy at 320x256 compared with 416x320; final input size decided
+- [x] Accuracy at 320x256 compared with 416x320: 320x256 stays
 - [ ] FP32 / FP16 / INT8: accuracy and FPS (first to cut)
 - [ ] O6: tracking result, CPU cost, effect on detection
 - [ ] Thesis: start the chapter on detection

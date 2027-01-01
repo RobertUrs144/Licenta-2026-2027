@@ -1,0 +1,504 @@
+{
+ "note": "Cross-validated by video. With the extension, UR Fall mainly tests the drop.",
+ "activities_with_lying": [
+  "adl-10",
+  "adl-11",
+  "adl-21",
+  "adl-22",
+  "adl-23",
+  "adl-30",
+  "adl-31",
+  "adl-32",
+  "adl-33",
+  "adl-34",
+  "adl-35",
+  "adl-36",
+  "adl-37",
+  "adl-38",
+  "adl-39",
+  "adl-40"
+ ],
+ "lying_frames_per_fall": {
+  "fall-01": 48,
+  "fall-02": 41,
+  "fall-03": 38,
+  "fall-04": 53,
+  "fall-05": 43,
+  "fall-06": 60,
+  "fall-07": 42,
+  "fall-08": 32,
+  "fall-09": 35,
+  "fall-10": 61,
+  "fall-11": 52,
+  "fall-12": 56,
+  "fall-13": 12,
+  "fall-14": 16,
+  "fall-15": 14,
+  "fall-16": 9,
+  "fall-17": 7,
+  "fall-18": 20,
+  "fall-19": 46,
+  "fall-20": 63,
+  "fall-21": 5,
+  "fall-22": 23,
+  "fall-23": 19,
+  "fall-24": 19,
+  "fall-25": 11,
+  "fall-26": 19,
+  "fall-27": 12,
+  "fall-28": 10,
+  "fall-29": 21,
+  "fall-30": 16
+ },
+ "cross_validated": {
+  "sensitivity": {
+   "correct": 28,
+   "n": 30,
+   "rate": 0.9333333333333333,
+   "wilson_95": [
+    0.7867654148312584,
+    0.9815229763754831
+   ]
+  },
+  "specificity": {
+   "correct": 38,
+   "n": 40,
+   "rate": 0.95,
+   "wilson_95": [
+    0.8349612250489412,
+    0.9861793327384414
+   ]
+  },
+  "specificity_activities_with_lying": {
+   "correct": 14,
+   "n": 16,
+   "rate": 0.875,
+   "wilson_95": [
+    0.6397717251782153,
+    0.965022512573731
+   ]
+  },
+  "extra_alarms_in_fall_sequences": 0,
+  "drop_minus_first_lying_frame_s": {
+   "median": -0.23599999999999977,
+   "min": -0.43399999999999994,
+   "max": 0.06699999999999995
+  },
+  "wrong_sequences": [
+   "fall-12",
+   "fall-18",
+   "adl-33",
+   "adl-38"
+  ],
+  "frames": {
+   "tp": 585,
+   "fp": 0,
+   "fn": 511,
+   "tn": 3036,
+   "precision": 1.0,
+   "recall": 0.5337591240875912,
+   "f1": 0.6960142772159429,
+   "frames_without_any_box": {
+    "lying": 677,
+    "not_lying": 352
+   }
+  }
+ },
+ "same_limits_without_extension": {
+  "sensitivity": {
+   "correct": 1,
+   "n": 30,
+   "rate": 0.03333333333333333,
+   "wilson_95": [
+    0.005908590316197979,
+    0.16670391146115726
+   ]
+  },
+  "specificity": {
+   "correct": 38,
+   "n": 40,
+   "rate": 0.95,
+   "wilson_95": [
+    0.8349612250489412,
+    0.9861793327384414
+   ]
+  },
+  "specificity_activities_with_lying": {
+   "correct": 14,
+   "n": 16,
+   "rate": 0.875,
+   "wilson_95": [
+    0.6397717251782153,
+    0.965022512573731
+   ]
+  },
+  "extra_alarms_in_fall_sequences": 0,
+  "drop_minus_first_lying_frame_s": {
+   "median": -0.23399999999999999,
+   "min": -0.23399999999999999,
+   "max": -0.23399999999999999
+  },
+  "wrong_sequences": [
+   "fall-01",
+   "fall-02",
+   "fall-03",
+   "fall-04",
+   "fall-05",
+   "fall-06",
+   "fall-07",
+   "fall-08",
+   "fall-09",
+   "fall-11",
+   "fall-12",
+   "fall-13",
+   "fall-14",
+   "fall-15",
+   "fall-16",
+   "fall-17",
+   "fall-18",
+   "fall-19",
+   "fall-20",
+   "fall-21",
+   "fall-22",
+   "fall-23",
+   "fall-24",
+   "fall-25",
+   "fall-26",
+   "fall-27",
+   "fall-28",
+   "fall-29",
+   "fall-30",
+   "adl-33",
+   "adl-38"
+  ],
+  "frames": {
+   "tp": 585,
+   "fp": 0,
+   "fn": 511,
+   "tn": 3036,
+   "precision": 1.0,
+   "recall": 0.5337591240875912,
+   "f1": 0.6960142772159429,
+   "frames_without_any_box": {
+    "lying": 677,
+    "not_lying": 352
+   }
+  }
+ },
+ "same_limits_at_10_fps": {
+  "sensitivity": {
+   "correct": 27,
+   "n": 30,
+   "rate": 0.9,
+   "wilson_95": [
+    0.7437891726682572,
+    0.9654001115225813
+   ]
+  },
+  "specificity": {
+   "correct": 38,
+   "n": 40,
+   "rate": 0.95,
+   "wilson_95": [
+    0.8349612250489412,
+    0.9861793327384414
+   ]
+  },
+  "specificity_activities_with_lying": {
+   "correct": 14,
+   "n": 16,
+   "rate": 0.875,
+   "wilson_95": [
+    0.6397717251782153,
+    0.965022512573731
+   ]
+  },
+  "extra_alarms_in_fall_sequences": 0,
+  "drop_minus_first_lying_frame_s": {
+   "median": -0.20099999999999996,
+   "min": -0.43400000000000016,
+   "max": 0.09999999999999987
+  },
+  "wrong_sequences": [
+   "fall-12",
+   "fall-18",
+   "fall-21",
+   "adl-23",
+   "adl-33"
+  ],
+  "frames": {
+   "tp": 398,
+   "fp": 0,
+   "fn": 375,
+   "tn": 2398,
+   "precision": 1.0,
+   "recall": 0.5148771021992238,
+   "f1": 0.6797608881298036,
+   "frames_without_any_box": {
+    "lying": 484,
+    "not_lying": 333
+   }
+  }
+ },
+ "same_limits_at_full_rate": {
+  "sensitivity": {
+   "correct": 29,
+   "n": 30,
+   "rate": 0.9666666666666667,
+   "wilson_95": [
+    0.8332960885388428,
+    0.9940914096838022
+   ]
+  },
+  "specificity": {
+   "correct": 36,
+   "n": 40,
+   "rate": 0.9,
+   "wilson_95": [
+    0.7694822464406407,
+    0.9604204715925885
+   ]
+  },
+  "specificity_activities_with_lying": {
+   "correct": 12,
+   "n": 16,
+   "rate": 0.75,
+   "wilson_95": [
+    0.5050168327029684,
+    0.8981793257983293
+   ]
+  },
+  "extra_alarms_in_fall_sequences": 0,
+  "drop_minus_first_lying_frame_s": {
+   "median": -0.2669999999999999,
+   "min": -0.4670000000000001,
+   "max": 0.03299999999999992
+  },
+  "wrong_sequences": [
+   "fall-12",
+   "adl-23",
+   "adl-30",
+   "adl-33",
+   "adl-38"
+  ],
+  "frames": {
+   "tp": 1345,
+   "fp": 4,
+   "fn": 1008,
+   "tn": 7448,
+   "precision": 0.9970348406226834,
+   "recall": 0.5716107097322567,
+   "f1": 0.7266342517558076,
+   "frames_without_any_box": {
+    "lying": 1476,
+    "not_lying": 1004
+   }
+  }
+ },
+ "limits_per_fold": [
+  {
+   "down_ratio": 0.8,
+   "drop_fraction": 0.45,
+   "drop_s": 0.8,
+   "conf": 0.25,
+   "lost_counts": true,
+   "stay_s": 2.0,
+   "settle_s": 1.0,
+   "forget_s": 2.0
+  },
+  {
+   "down_ratio": 0.8,
+   "drop_fraction": 0.45,
+   "drop_s": 0.8,
+   "conf": 0.25,
+   "lost_counts": true,
+   "stay_s": 2.0,
+   "settle_s": 1.0,
+   "forget_s": 2.0
+  },
+  {
+   "down_ratio": 0.8,
+   "drop_fraction": 0.45,
+   "drop_s": 0.8,
+   "conf": 0.25,
+   "lost_counts": true,
+   "stay_s": 2.0,
+   "settle_s": 1.0,
+   "forget_s": 2.0
+  },
+  {
+   "down_ratio": 1.0,
+   "drop_fraction": 0.45,
+   "drop_s": 0.8,
+   "conf": 0.15,
+   "lost_counts": true,
+   "stay_s": 2.0,
+   "settle_s": 1.0,
+   "forget_s": 2.0
+  },
+  {
+   "down_ratio": 0.8,
+   "drop_fraction": 0.45,
+   "drop_s": 0.8,
+   "conf": 0.25,
+   "lost_counts": true,
+   "stay_s": 2.0,
+   "settle_s": 1.0,
+   "forget_s": 2.0
+  }
+ ],
+ "fold_of_sequence": {
+  "fall-01": 0,
+  "fall-02": 1,
+  "fall-03": 2,
+  "fall-04": 3,
+  "fall-05": 4,
+  "fall-06": 0,
+  "fall-07": 1,
+  "fall-08": 2,
+  "fall-09": 3,
+  "fall-10": 4,
+  "fall-11": 0,
+  "fall-12": 1,
+  "fall-13": 2,
+  "fall-14": 3,
+  "fall-15": 4,
+  "fall-16": 0,
+  "fall-17": 1,
+  "fall-18": 2,
+  "fall-19": 3,
+  "fall-20": 4,
+  "fall-21": 0,
+  "fall-22": 1,
+  "fall-23": 2,
+  "fall-24": 3,
+  "fall-25": 4,
+  "fall-26": 0,
+  "fall-27": 1,
+  "fall-28": 2,
+  "fall-29": 3,
+  "fall-30": 4,
+  "adl-01": 1,
+  "adl-02": 2,
+  "adl-03": 3,
+  "adl-04": 4,
+  "adl-05": 0,
+  "adl-06": 1,
+  "adl-07": 2,
+  "adl-08": 3,
+  "adl-09": 4,
+  "adl-10": 0,
+  "adl-11": 1,
+  "adl-12": 0,
+  "adl-13": 1,
+  "adl-14": 2,
+  "adl-15": 3,
+  "adl-16": 4,
+  "adl-17": 0,
+  "adl-18": 1,
+  "adl-19": 2,
+  "adl-20": 3,
+  "adl-21": 2,
+  "adl-22": 3,
+  "adl-23": 4,
+  "adl-24": 4,
+  "adl-25": 0,
+  "adl-26": 1,
+  "adl-27": 2,
+  "adl-28": 3,
+  "adl-29": 4,
+  "adl-30": 0,
+  "adl-31": 1,
+  "adl-32": 2,
+  "adl-33": 3,
+  "adl-34": 4,
+  "adl-35": 0,
+  "adl-36": 1,
+  "adl-37": 2,
+  "adl-38": 3,
+  "adl-39": 4,
+  "adl-40": 0
+ },
+ "final_limits": {
+  "down_ratio": 0.8,
+  "drop_fraction": 0.45,
+  "drop_s": 0.8,
+  "conf": 0.25,
+  "lost_counts": true,
+  "stay_s": 2.0,
+  "settle_s": 1.0,
+  "forget_s": 2.0
+ },
+ "final_limits_on_edge_of_grid": [
+  "down_ratio"
+ ],
+ "final_limits_on_the_tuning_data": {
+  "sensitivity": {
+   "correct": 28,
+   "n": 30,
+   "rate": 0.9333333333333333,
+   "wilson_95": [
+    0.7867654148312584,
+    0.9815229763754831
+   ]
+  },
+  "specificity": {
+   "correct": 40,
+   "n": 40,
+   "rate": 1.0,
+   "wilson_95": [
+    0.9123783975415363,
+    1.0
+   ]
+  },
+  "specificity_activities_with_lying": {
+   "correct": 16,
+   "n": 16,
+   "rate": 1.0,
+   "wilson_95": [
+    0.8063923170025952,
+    1.0
+   ]
+  },
+  "extra_alarms_in_fall_sequences": 0,
+  "drop_minus_first_lying_frame_s": {
+   "median": -0.20000000000000018,
+   "min": -0.43399999999999994,
+   "max": 0.06699999999999995
+  },
+  "wrong_sequences": [
+   "fall-12",
+   "fall-18"
+  ],
+  "frames": {
+   "tp": 511,
+   "fp": 0,
+   "fn": 585,
+   "tn": 3036,
+   "precision": 1.0,
+   "recall": 0.46624087591240876,
+   "f1": 0.6359676415681393,
+   "frames_without_any_box": {
+    "lying": 694,
+    "not_lying": 363
+   }
+  }
+ },
+ "best_correct_on_tuning_data_by_lost_counts": {
+  "True": 68,
+  "False": 64
+ },
+ "size": 320,
+ "target": {
+  "sensitivity": 0.9
+ },
+ "provenance": {
+  "script": "eval/scripts/tune_fall.py",
+  "commit": "4fec28b7d48e41891f6eb7f13ef77a2127be756f",
+  "command": "python eval/scripts/tune_fall.py eval/scenarios/m3-fall.toml results/raw/m3-boxes/20261231T234433Z_ur-fall_ncnn-320.json",
+  "scenario_sha256": "e98361d52c1807c788ac4bd9a8de98f39452a382d1a1f0d70640f531daa8cf04",
+  "raw_file": "20261231T234433Z_ur-fall_ncnn-320.json",
+  "raw_sha256": "5869f7571389ccbdc0555dde433c396904527a100f48a4cc8af6b6a49fb2d078",
+  "raw_commit": "4fec28b7d48e41891f6eb7f13ef77a2127be756f"
+ }
+}

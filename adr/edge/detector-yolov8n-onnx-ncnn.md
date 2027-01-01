@@ -1,8 +1,8 @@
 # Detector: YOLOv8n runtime, input size and precision
 
-- **Status:** Accepted (input size provisional until M3)
+- **Status:** Accepted
 - **Date:** 2026-12-30
-- **Approved by user:** the benchmark method and rules below, 2026-12-30; NCNN at 320x256 as the working choice, 2027-01-01
+- **Approved by user:** the benchmark method and rules below, 2026-12-30; NCNN at 320x256 as the working choice and, after the comparison on UR Fall, as the final size, 2027-01-01
 - **Objectives affected:** O2 (indirectly O1, O3, O5 and O6 through CPU load)
 
 ## Question
@@ -17,7 +17,7 @@ Which runtime and input size run YOLOv8n on the Pi 5, and how are the candidates
 | Smaller input (480, 416, 320) | Less computation | Possible accuracy loss, to be measured in M3 |
 
 ## Decision
-NCNN, FP32, input 320x256, as the working choice until M3. M3 compares its accuracy with 416x320 before the size becomes final. The user decides.
+NCNN, FP32, input 320x256. 416x320 was compared on UR Fall and got fewer sequences right (63 against 66 of 70, `adr/eval/metrics-and-thresholds.md`).
 
 ## Rules
 - M2 uses the official pretrained YOLOv8n (COCO), person class only, FP32.
@@ -48,7 +48,7 @@ NCNN, FP32, input 320x256, as the working choice until M3. M3 compares its accur
 - Every run was slowed down by heat: median clock 1500 MHz of 2400 MHz in 23 of 24 runs, highest temperature 90.8 C. The results describe the Pi without a cooler.
 - `ncnn-416` repetition 1 was the first run and started at 56.8 C; the others started at 62.8-65.0 C.
 - `ncnn-480` repetition 1: no person was detected in 139 of 647 frames, in two stretches of about 6 s; cause unknown. Its FPS matches the other repetitions, so it is kept.
-- Accuracy per input size: to be measured (M3).
+- Accuracy per input size: `adr/eval/metrics-and-thresholds.md`.
 
 ## Consequences
 - M3 reuses `src/edge/vision/detector.py`.
@@ -56,7 +56,6 @@ NCNN, FP32, input 320x256, as the working choice until M3. M3 compares its accur
 - `docs/proiect.md` (O2) says "quantized YOLOv8-nano"; M2 is FP32 and quantization is decided in M3.
 
 ## Open questions
-- Final input size (320x256 or 416x320), after the accuracy comparison in M3.
 - Thread count: 4 was used in M2; other values are not measured, and voice needs CPU time as well.
 - Is motion gating used, and how do gated windows count for FPS?
 - FP16 and INT8 (M3).

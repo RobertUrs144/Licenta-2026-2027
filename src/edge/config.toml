@@ -45,7 +45,7 @@ tilt_min_us = 1400
 tilt_max_us = 1600
 
 [detection]                  # person detector and fall events
-enabled = false              # until the limits in [fall] are tuned
+enabled = true
 models = "models/yolov8n"    # relative to the repository
 runtime = "ncnn"
 size = 320                   # 320x256, chosen after M2
@@ -53,8 +53,8 @@ threads = 4
 iou = 0.45
 events = "recordings/events" # event files and clips, relative to the repository
 
-[fall]                       # NOT TUNED YET: placeholders until tune_fall.py has chosen them
-down_ratio = 1.0
+[fall]                       # FROZEN before the local test: tuned on UR Fall by tune_fall.py (320)
+down_ratio = 0.8
 drop_fraction = 0.45
 drop_s = 0.8
 conf = 0.25

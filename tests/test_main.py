@@ -29,6 +29,17 @@ def signals_restored(monkeypatch):
         signal.signal(sig, handler)
 
 
+@pytest.fixture(autouse=True)
+def detection_off(monkeypatch):
+    """No test loads the real model or writes to recordings/. `detecting` turns on a fake one."""
+
+    def load(path):
+        config = load_config(path)
+        return dataclasses.replace(config, detection=dataclasses.replace(config.detection, enabled=False))
+
+    monkeypatch.setattr(main, "load_config", load)
+
+
 def test_stop_event_ends_the_loop(stop):
     source = FakeSource([0, 0, stop.set])
     assert main.run(source, stop, 10.0) == main.EXIT_OK

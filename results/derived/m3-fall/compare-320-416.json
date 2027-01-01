@@ -1,0 +1,31 @@
+{
+ "sizes": [
+  320,
+  416
+ ],
+ "sequences": 70,
+ "correct": [
+  66,
+  63
+ ],
+ "only_smaller_right": [
+  "adl-16",
+  "adl-35",
+  "fall-08",
+  "fall-21"
+ ],
+ "only_larger_right": [
+  "fall-18"
+ ],
+ "margin": 2,
+ "consider_larger": false,
+ "provenance": {
+  "script": "eval/scripts/compare_sizes.py",
+  "commit": "4fec28b7d48e41891f6eb7f13ef77a2127be756f",
+  "command": "python eval/scripts/compare_sizes.py eval/scenarios/m3-fall.toml results/derived/m3-fall/20261231T234433Z_ur-fall_ncnn-320.json results/derived/m3-fall/20261231T235441Z_ur-fall_ncnn-416.json",
+  "inputs": {
+   "20261231T234433Z_ur-fall_ncnn-320.json": "3006b3f9442c7bdbc5c8c3ebf8ca7062284dcf75d0db4c886f119f8a44600d1d",
+   "20261231T235441Z_ur-fall_ncnn-416.json": "b9e68ded9fd02436b14adbc396d35defba81dd49c1c484231104bb7a3ce8e367"
+  }
+ }
+}

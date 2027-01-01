@@ -1,13 +1,13 @@
 # STEP
 
 ## Doing
-M3: design approved; dataset download, fall rule and tuning scripts. M1 waits for the parts
+M3: the 50 local scenarios are next. M1 waits for the parts
 
 ## Done last
-M2 detector benchmark: NCNN at 320x256 chosen as the working setting
+Fall rule tuned on UR Fall, limits frozen, 320x256 confirmed
 
 ## Next
-M3: questions and ADRs (dataset, metrics, local scenarios). M1 parts and the early voice test (M1b) when the parts arrive
+Record and annotate the 50 scenarios, evaluate them once, then the 24 h false alarm run
 
 ## Blockers
 None
@@ -20,10 +20,11 @@ None
 - [x] `timeout -s TERM 30 venv/bin/python src/edge/main.py; echo "exit=$?"` (124 expected, with "camera closed" in the log)
 - [x] M2: trial, series `m2-a` (24 of 24 runs valid) and analysis
 
-### M3, UR Fall (after the download is complete)
-- [ ] `venv/bin/python eval/scripts/get_urfall.py` ends with "complete"; its checksum file is committed
-- [ ] `venv/bin/python eval/scripts/detect_boxes.py eval/scenarios/m3-fall.toml --size 320`, then `--size 416`
-- [ ] `tune_fall.py` for each box file, then `compare_sizes.py`
+### M3, local scenarios
+- [x] UR Fall: download, boxes, tuning and comparison
+- [ ] Live try: `venv/bin/python src/edge/main.py`, stop with Ctrl-C; events and clips are in `recordings/events/`
+- [ ] `venv/bin/python eval/scripts/record_scenario.py --list`, then one number at a time. Another adult present
+- [ ] Copy `recordings/m3-local/` to the PC as a backup
 
 ### When the parts arrive (one part at a time, power off while wiring)
 - [ ] Pin plan checked with Claude first
@@ -109,3 +110,4 @@ These replace the Firebase, UPS and pan-tilt parts of `plan-claude-code-thesis-e
 - 2027-01-01: M3 started; eight questions answered. UR Fall page checked: CC BY-NC-SA 4.0, about 4.5 GB of front-camera colour images, labels for the front camera only
 - 2027-01-01: informal check on three UR Fall sequences: the detector often misses people lying down. M3 design approved with the rule "not seen upright again for 2 s after a quick drop"
 - 2027-01-01: event clips and the scenario recorder written and reviewed; clip buffer of 276 MB approved
+- 2027-01-01: UR Fall tuned and compared; 320x256 and the fall limits frozen before the local test

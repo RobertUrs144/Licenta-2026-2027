@@ -1,3 +1,5 @@
+import dataclasses
+import json
 import re
 
 import pytest
@@ -158,9 +160,17 @@ def test_missing_part_section(tmp_path, name):
         load_text(tmp_path, text)
 
 
-def test_shipped_config_has_detection_disabled():
+def test_fall_limits_are_the_frozen_ones():
+    """Tuned on UR Fall before the local test. They change only with a new tuning and my approval."""
+    folder = SHIPPED_CONFIG.parents[2] / "results" / "derived" / "m3-fall"
+    (tuned,) = folder.glob("*_ur-fall_ncnn-320.json")
+    limits = json.loads(tuned.read_text())["final_limits"]
+    assert dataclasses.asdict(load_config(SHIPPED_CONFIG).fall) == limits
+
+
+def test_shipped_config_detects():
     config = load_config(SHIPPED_CONFIG)
-    assert config.detection.enabled is False
+    assert config.detection.enabled is True
     assert (config.detection.runtime, config.detection.size) == ("ncnn", 320)
 
 

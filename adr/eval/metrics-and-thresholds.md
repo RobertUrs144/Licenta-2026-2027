@@ -33,7 +33,20 @@ The box rule. A quick drop of the top of the box starts a candidate. It becomes 
 ## Evidence
 - Informal check on three sequences (fall-02, fall-05, adl-31), not a thesis result: standing people were detected in nearly all frames, lying people often not, and in adl-31 never at 320 and 416. These sequences are therefore not fully unseen.
 - Targets (`docs/proiect.md`): fall sensitivity >= 90%; FPS >= 15 in at least 95% of 1 s windows.
-- Accuracy, delay and false alarms: to be measured.
+- UR Fall, cross-validated, 15 frames per second, with the 3 s extension (`results/derived/m3-fall/`, boxes made at commit 4fec28b; Wilson 95% intervals):
+
+| Input | Falls found | Activities without an alarm | of these with lying | Sequences right |
+|---|---|---|---|---|
+| 320x256 | 28 of 30 (79-98%) | 38 of 40 (83-99%) | 14 of 16 (64-97%) | 66 of 70 |
+| 416x320 | 27 of 30 (74-97%) | 36 of 40 (77-96%) | 13 of 16 (57-93%) | 63 of 70 |
+
+- Without the extension only 1 of 30 falls is found at either size, because the recordings end too soon. These results therefore show that the drop is recognised, not that staying down is.
+- At 320, no box above the score limit was found in 677 of 1096 evaluated lying frames; at 416 in 562.
+- `down_ratio` = 0.8 lies on the edge of its grid. The grid was not extended after seeing the results.
+- Delay, false alarms per day and the local scenarios: to be measured.
+
+## Frozen (approved by user, 2027-01-01)
+Input 320x256. `down_ratio` 0.8, `drop_fraction` 0.45, `drop_s` 0.8, `conf` 0.25, `lost_counts` true. They do not change because of the local scenarios.
 
 ## Consequences
 - Slow collapses, falls towards the camera, hidden falls and a second person's fall can be missed.
