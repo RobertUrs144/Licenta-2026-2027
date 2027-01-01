@@ -1,13 +1,13 @@
 # STEP
 
 ## Doing
-M3: the 50 local scenarios are next. M1 waits for the parts
+Nothing in progress
 
 ## Done last
 Fall rule tuned on UR Fall, limits frozen, 320x256 confirmed
 
 ## Next
-Record and annotate the 50 scenarios, evaluate them once, then the 24 h false alarm run
+M4: questions and ADRs for the server. The parts, the fall recordings and the early voice test are grouped in M5b, before M6
 
 ## Blockers
 None
@@ -20,13 +20,13 @@ None
 - [x] `timeout -s TERM 30 venv/bin/python src/edge/main.py; echo "exit=$?"` (124 expected, with "camera closed" in the log)
 - [x] M2: trial, series `m2-a` (24 of 24 runs valid) and analysis
 
-### M3, local scenarios
+### M5b, local scenarios
 - [x] UR Fall: download, boxes, tuning and comparison
 - [ ] Live try: `venv/bin/python src/edge/main.py`, stop with Ctrl-C; events and clips are in `recordings/events/`
 - [ ] `venv/bin/python eval/scripts/record_scenario.py --list`, then one number at a time. Another adult present
 - [ ] Copy `recordings/m3-local/` to the PC as a backup
 
-### When the parts arrive (one part at a time, power off while wiring)
+### M5b, when the parts arrive (one part at a time, power off while wiring)
 - [ ] Pin plan checked with Claude first
 - [ ] `sudo raspi-config nonint do_i2c 0` and `echo "dtoverlay=googlevoicehat-soundcard" | sudo tee -a /boot/firmware/config.txt`, then reboot
 - [ ] `arecord -l; aplay -l; i2cdetect -y 1`, then set the audio device in `config.toml`
@@ -111,3 +111,4 @@ These replace the Firebase, UPS and pan-tilt parts of `plan-claude-code-thesis-e
 - 2027-01-01: informal check on three UR Fall sequences: the detector often misses people lying down. M3 design approved with the rule "not seen upright again for 2 s after a quick drop"
 - 2027-01-01: event clips and the scenario recorder written and reviewed; clip buffer of 276 MB approved
 - 2027-01-01: UR Fall tuned and compared; 320x256 and the fall limits frozen before the local test
+- 2027-01-01: everything that needs me at the Pi (parts, live try, 50 scenarios, 24 h run, early voice test, 50 alarm trials, tracking) moved to a new milestone M5b, before M6

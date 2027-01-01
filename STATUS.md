@@ -28,13 +28,7 @@ Every milestone follows the 9 steps in `CLAUDE.md`: questions, ADRs, code, tests
 - [x] Capture code and `--verify-hardware`, tested without a camera (101 tests)
 - [x] Capture run on the real camera: 30 s, no skipped frames, clean stop
 - [x] `--verify-hardware` on the real camera: Result OK (run by me, 2026-12-31)
-- [ ] Pin plan checked against the pinout and the modules (`hardware/pin-plan.md`, unverified)
 - [x] Code for the parts, tested only with simulated parts; every part is disabled in `config.toml`
-- [ ] Button, buzzer, LED connected, `try_part.py` passed, enabled (parts not here yet)
-- [ ] Microphone INMP441 and amplifier MAX98357A connected, `speaker`, `mic` and `duplex` passed, enabled (parts not here yet)
-- [ ] Pan-tilt with separate 5 V supply connected, limits set after the mechanical check, `pan` and `tilt` passed, enabled (parts not here yet)
-- [ ] Crash check: does the buzzer or a servo stop when the program is killed?
-
 
 ## M2 Early detector benchmark (O2), interval 03
 - [x] Benchmark design approved; detector code for both runtimes
@@ -43,36 +37,21 @@ Every milestone follows the 9 steps in `CLAUDE.md`: questions, ADRs, code, tests
 - [x] Trial run, then the full series of 24 runs and the analysis; I run them on the Pi (`m2-a`, all 24 valid)
 - [x] Decided: 15 FPS target kept, NCNN at 320x256 until M3; detector ADR accepted
 
-## M1b Early voice delay test (O3), after the microphone and amplifier are connected
-From the risk list in `proiect.md`. It is a feasibility check, not a thesis result.
-- [ ] Choose the software echo cancellation (ADR `audio-hardware-i2s-or-usb`)
-- [ ] Minimal two-way Opus call between the Pi and a laptop with aiortc, on the local network
-- [ ] Mouth-to-ear delay measured with the single-clock method; compared with the 200 ms target
-- [ ] CPU cost of echo cancellation and Opus while the detector runs
-- [ ] I decide whether the voice design stays or changes
-
 ## M3 Detection logic and evaluation on UR Fall (O2, O6), intervals 04-05
 Prepare
 - [x] ADRs: `dataset-ur-fall`, `local-fall-scenarios`, `metrics-and-thresholds` (O2), `event-and-clip-formats`
 - [x] UR Fall: source and terms checked, downloaded outside git, checksums stored
-- [ ] After the servos arrive: ADR `pan-tilt-control-and-tracking`, metric and target for O6
 Build
 - [x] Fall rule (fallen / not fallen), with tests
 - [x] Scripts: dataset download, boxes per image size, tuning with 5 folds, comparison of the sizes
 - [ ] Motion gating or frame skipping, only if M2 shows that it is needed
 - [x] Event clip saved on the device when a fall is detected (tested without the camera)
-- [ ] Live try on the Pi: one fall on the mattress gives one event and one clip
 - [x] Recorder for the 50 local scenarios (`record_scenario.py`), tested without the camera
-- [ ] On the Pi: effect of writing a clip on the FPS
-- [ ] After the servos arrive: pan-tilt auto-tracking; detection behaviour defined while the camera moves
 Measure
 - [x] UR Fall: frame-level precision, recall and F1; event-level sensitivity and specificity
 - [x] Fall limits frozen and committed before the local test
-- [ ] 50 local scenarios performed by me (25 falls, 25 everyday actions): results and detection delay
-- [ ] False alarms per day: 24 hours in total
 - [x] Accuracy at 320x256 compared with 416x320: 320x256 stays
 - [ ] FP32 / FP16 / INT8: accuracy and FPS (first to cut)
-- [ ] O6: tracking result, CPU cost, effect on detection
 - [ ] Thesis: start the chapter on detection
 
 ## M4 Self-hosted backend: API, database, login, event clips, interval 06
@@ -98,9 +77,36 @@ Build
 - [ ] App: login, device status, incident list, event clip playback
 - [ ] Push alert when the app is closed, without personal data in the push
 - [ ] Manual pan-tilt control from the app
-Measure (targets from `proiect.md`: prompt within 2 s, 15 s to answer, alert in the app within 5 s)
+The 50 trial runs need the parts, so they are in M5b.
+
+## M5b Hands-on block: parts, fall recordings and early voice test (O1, O2, O3, O4, O6), before M6
+Moved here from M1, M3 and M5, because all of it needs me at the Pi. M6 and M7 cannot be measured without the microphone and amplifier, so this block comes before them.
+Parts
+- [ ] Pin plan checked against the pinout and the modules (`hardware/pin-plan.md`, unverified)
+- [ ] Button, buzzer, LED connected, `try_part.py` passed, enabled (parts not here yet)
+- [ ] Microphone INMP441 and amplifier MAX98357A connected, `speaker`, `mic` and `duplex` passed, enabled (parts not here yet)
+- [ ] Pan-tilt with separate 5 V supply connected, limits set after the mechanical check, `pan` and `tilt` passed, enabled (parts not here yet)
+- [ ] Crash check: does the buzzer or a servo stop when the program is killed?
+Falls (mattress, another adult present; the fall limits stay frozen until then)
+- [ ] Live try on the Pi: one fall on the mattress gives one event and one clip
+- [ ] On the Pi: effect of writing a clip on the FPS
+- [ ] Scripts: marking tool, final test, 24 h run
+- [ ] Start of each fall and first frame on the ground marked, before any detection runs on the recordings
+- [ ] 50 local scenarios performed by me (25 falls, 25 everyday actions): results and detection delay
+- [ ] False alarms per day: 24 hours in total
+Early voice delay test (feasibility check from the risk list in `proiect.md`, not a thesis result)
+- [ ] Choose the software echo cancellation (ADR `audio-hardware-i2s-or-usb`)
+- [ ] Minimal two-way Opus call between the Pi and a laptop with aiortc, on the local network
+- [ ] Mouth-to-ear delay measured with the single-clock method; compared with the 200 ms target
+- [ ] CPU cost of echo cancellation and Opus while the detector runs
+- [ ] I decide whether the voice design stays or changes
+Alarm and answer (targets from `proiect.md`: prompt within 2 s, 15 s to answer, alert in the app within 5 s)
 - [ ] 50 trial runs: prompt delay, escalation time, button reliability, missed escalations, Wilson intervals
 - [ ] False alarms with and without the voice check
+Pan-tilt tracking
+- [ ] ADR `pan-tilt-control-and-tracking`, metric and target for O6
+- [ ] pan-tilt auto-tracking; detection behaviour defined while the camera moves
+- [ ] O6: tracking result, CPU cost, effect on detection
 
 ## M6 WebRTC push-to-talk (O3), intervals 07-08
 - [ ] Two-way voice between the app and the Pi, one talker at a time, only for logged-in caregivers
