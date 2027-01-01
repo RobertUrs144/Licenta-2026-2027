@@ -1,0 +1,12 @@
+[Unit]
+Description=Backup of the fall detection database (never the clips)
+Requires=postgresql.service
+After=postgresql.service
+
+[Service]
+Type=oneshot
+User=fall
+StateDirectory=fall-backup
+StateDirectoryMode=0700
+UMask=0077
+ExecStart=/opt/fall-server/app/deploy/backup.sh

@@ -62,3 +62,8 @@ lost_counts = true
 stay_s = 2.0                 # this and the next two are chosen, see metrics-and-thresholds.md
 settle_s = 1.0
 forget_s = 2.0
+
+[server]                     # sends falls to the server; needs [detection]
+enabled = false              # until M5 decides between "I'm OK" and an escalation
+url = "https://example.org"  # placeholder
+key_file = "~/.config/fall-edge/device.key"  # never in the repository; chmod 600

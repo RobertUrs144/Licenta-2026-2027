@@ -18,6 +18,7 @@ import cv2
 from config import Config, ConfigError, load_config
 from events import EventRecorder
 from parts import Parts
+from uploader import Uploader, read_key
 from verify import verify_hardware
 from vision.camera import CameraSource
 from vision.detector import BACKENDS, INPUT_SIZES, Detector, model_folder
@@ -41,6 +42,7 @@ class FallWatch:
         self._detector = Detector(backend, INPUT_SIZES[d.size], config.fall.conf, d.iou)
         self._rule = FallRule(config.fall)
         self._recorder = EventRecorder(ROOT / d.events)
+        self._uploader = _start_uploader(config)
 
     def process(self, frame: Frame) -> None:
         people = self._detector.detect(frame.image)
@@ -49,9 +51,29 @@ class FallWatch:
             # The answer to a fall (voice question, buzzer, caregiver) comes in M5.
             log.warning("FALL detected")  # before anything is written, because the disk may be slow
             log.info("stored as event %s", self._recorder.fall(fall))
+            if self._uploader:
+                self._uploader.wake()
+        if self._uploader:
+            self._uploader.frame_processed()
 
     def close(self) -> None:
         self._recorder.close()
+        if self._uploader:
+            self._uploader.close()
+
+
+def _start_uploader(config: Config) -> Uploader | None:
+    """Without the server the falls are still detected and stored, so an error here only warns."""
+    if not config.server.enabled:
+        return None
+    try:
+        key = read_key(Path(config.server.key_file).expanduser())
+        uploader = Uploader(ROOT / config.detection.events, config.server.url, key)
+    except (OSError, ValueError) as e:
+        log.error("falls are not sent to the server: %s", e)
+        return None
+    uploader.start()
+    return uploader
 
 
 def run(

@@ -62,16 +62,20 @@ Build
 - [x] FastAPI and PostgreSQL: data model, migrations, tests
 - [x] Login for caregivers and devices; access rules tested, including refused access
 - [x] API for events, device status and event clips; clips deleted after the chosen period
-- [ ] Edge service: sends events, stores them locally and retries when the network is down
+- [x] Edge uploader: sends falls, clips and signs of life, keeps them locally and retries; disabled until M5
 - [x] Signalling for calls, the same for all three transports
 - [ ] coturn installed and tested
 - [ ] HTTPS, firewall, database backup; no secrets in the repo
-- [ ] Deployment steps documented and repeatable
+- [x] Install script and deployment guide written (`src/server/deploy/`), not tried on a real server
+- [ ] On Azure: size and region, certificate, firewall, coturn from outside, backup and restore, real memory use
 
 ## M5 Client and incident resolution (O4, O6), intervals 06-07
 Prepare
 - [ ] ADR `push-alerts`; Expo development build runs on my Android phone
 Build
+- [ ] When an event cannot be stored (disk full): still alert, or stop the signs of life
+- [ ] After a restart the Pi settles open falls itself: without an "I'm OK" it escalates, and the saved clip is sent
+- [ ] Before `[server]` is enabled: I empty `recordings/events/`, or the falls of my tests alert the caregivers
 - [ ] Incident state machine on the Pi: fall, voice question, wait, dismiss or escalate, with tests
 - [ ] Spoken "Are you okay?" prompt, buzzer, LED, "I'm OK" button
 - [ ] App: login, device status, incident list, event clip playback

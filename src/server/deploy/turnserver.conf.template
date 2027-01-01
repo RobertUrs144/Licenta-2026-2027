@@ -1,0 +1,33 @@
+# coturn. install.sh fills in the @...@ values.
+listening-port=3478
+realm=@HOST@
+external-ip=@PUBLIC_IP@/@PRIVATE_IP@
+min-port=49160
+max-port=49259
+fingerprint
+use-auth-secret
+static-auth-secret=@TURN_SECRET@
+# Chosen limits: a few calls at the same time.
+user-quota=4
+total-quota=20
+# The relay must never reach this server itself, its network or the metadata address of the cloud.
+no-multicast-peers
+denied-peer-ip=0.0.0.0-0.255.255.255
+denied-peer-ip=10.0.0.0-10.255.255.255
+denied-peer-ip=100.64.0.0-100.127.255.255
+denied-peer-ip=127.0.0.0-127.255.255.255
+denied-peer-ip=168.63.129.16
+denied-peer-ip=169.254.0.0-169.254.255.255
+denied-peer-ip=172.16.0.0-172.31.255.255
+denied-peer-ip=192.0.0.0-192.0.0.255
+denied-peer-ip=192.168.0.0-192.168.255.255
+denied-peer-ip=198.18.0.0-198.19.255.255
+denied-peer-ip=240.0.0.0-255.255.255.255
+denied-peer-ip=::1
+denied-peer-ip=fc00::-fdff:ffff:ffff:ffff:ffff:ffff:ffff:ffff
+denied-peer-ip=fe80::-febf:ffff:ffff:ffff:ffff:ffff:ffff:ffff
+no-tls
+no-dtls
+no-cli
+# No addresses of callers on the disk.
+log-file=/dev/null

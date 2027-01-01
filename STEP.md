@@ -1,7 +1,7 @@
 # STEP
 
 ## Doing
-M4: design approved; server code and its tests
+M4: server, uploader and deployment files written; only the installation on Azure is left
 
 ## Done last
 Fall rule tuned on UR Fall, limits frozen, 320x256 confirmed
@@ -41,7 +41,7 @@ None
 - Auto-tracking: how does detection behave while the camera moves (frame differencing breaks), and does the CPU budget allow it?
 - Without a UPS, what remains testable of the graceful shutdown part of O1?
 - Is LaTeX accepted by the faculty? Which template?
-- Azure for Students: which credit and which small server do I get, and in which European region?
+- Azure for Students ($100 credit): which small server, and which European region? Create it only when the memory need is known
 - Convert README.md from UTF-16 to UTF-8?
 
 ## Decisions (2026-12-30)
@@ -88,6 +88,8 @@ Answers I gave in the setup session. They become binding ADRs only after I appro
 | Alerts | All linked caregivers at once; the others see who is handling it |
 | Device offline | Shown in the app, notification after 5 minutes without contact; falls are stored on the device and sent later |
 | "I'm OK" after the upload | The server deletes the clip at once; the incident stays visible |
+| Power cut after a fall | The server alerts after 60 s; after the restart the Pi escalates and sends the clip, unless "I'm OK" was pressed (M5) |
+| Old test falls | I empty `recordings/events/` before the server is enabled; no automatic age limit |
 | TURN relay | Only for devices and for caregivers linked to a device |
 | False alarms in the history | Listed as dismissed by the person, without a notification or video |
 | Model conversion | On the Pi, in an environment separate from the edge venv |
@@ -125,3 +127,4 @@ These replace the Firebase, UPS and pan-tilt parts of `plan-claude-code-thesis-e
 - 2027-01-01: M4 started; eight questions answered
 - 2027-01-01: M4 design and four cloud ADRs approved; PostgreSQL 17 installed on the Pi for the server tests, service disabled
 - 2027-01-01: M4 server written, tested and reviewed for security; not deployed
+- 2027-01-01: edge uploader and deployment files written; rough local check: server and database about 115 MB together with 20 busy clients (not a thesis measurement)

@@ -10,7 +10,7 @@ import pytest
 from conftest import PART_NAMES, SHIPPED_CONFIG, FakeSource, parts_config
 
 import main
-from config import load_config
+from config import ServerConfig, load_config
 from vision.detector import Detection
 from vision.frames import CameraError, CameraLost
 
@@ -295,3 +295,34 @@ def test_log_label_is_fps_only_when_frames_are_processed(monkeypatch, stop, capl
     assert [f.seq for f in processed] == [0, 1]
     assert any(m.startswith("mean FPS 1.0") for m in caplog.messages)
     assert not any("read rate" in m for m in caplog.messages)
+
+
+@pytest.mark.parametrize("key, sends", [("d_key", True), (None, False)], ids=["key", "no key"])
+def test_falls_wake_the_uploader_and_a_missing_key_only_warns(
+    monkeypatch, tmp_path, detecting, opened, caplog, key, sends
+):
+    calls, file = [], tmp_path / "device.key"
+    if key:
+        file.write_text(key)
+        file.chmod(0o600)
+
+    class Fake:
+        def __init__(self, folder, url, key):
+            calls.append(("made", folder, key))
+
+        def __getattr__(self, name):
+            return lambda: calls.append(name)
+
+    load = main.load_config
+    settings = ServerConfig(True, "https://example.org", str(file))
+    monkeypatch.setattr(main, "load_config", lambda path: dataclasses.replace(load(path), server=settings))
+    monkeypatch.setattr(main, "Uploader", Fake)
+    source = Frames([0] * 39 + [lambda: signal.raise_signal(signal.SIGTERM)])
+    monkeypatch.setattr(main, "CameraSource", lambda config: source)
+    assert main.main([]) == 0
+    if sends:
+        assert calls[:2] == [("made", detecting.events, "d_key"), "start"] and calls[-1] == "close"
+        assert calls.count("frame_processed") == 40 and calls.count("wake") == 1
+    else:
+        assert calls == [] and "falls are not sent" in caplog.text
+    assert [p.suffix for p in detecting.events.glob("*.json")] == [".json"]

@@ -1,0 +1,7 @@
+# TLS certificate and reverse proxy. Caddy writes no access log unless it is told to.
+{$SERVER_HOST} {
+	request_body {
+		max_size 21MB
+	}
+	reverse_proxy 127.0.0.1:8000
+}

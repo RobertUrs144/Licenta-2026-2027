@@ -24,6 +24,7 @@ APT_PACKAGES = (
     "python3-lgpio",
     "python3-smbus2",
     "alsa-utils",
+    "python3-requests",
 )
 PIP_PACKAGES = ("aiortc", "av", "onnxruntime", "ncnn", "opencv-python-headless")
 # Chosen limits for this check, not measured values.

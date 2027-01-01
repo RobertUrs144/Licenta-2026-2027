@@ -1,0 +1,29 @@
+[Unit]
+Description=Fall detection server
+After=network-online.target postgresql.service
+Wants=network-online.target
+Requires=postgresql.service
+
+[Service]
+User=fall
+WorkingDirectory=/opt/fall-server/app
+ExecStart=/opt/fall-server/venv/bin/python app.py
+EnvironmentFile=/etc/fall-server/env
+LoadCredential=turn_secret:/etc/fall-server/turn_secret
+StateDirectory=fall-server
+StateDirectoryMode=0700
+UMask=0077
+Restart=always
+RestartSec=2
+# Chosen: protects PostgreSQL on a small server if the application ever grows.
+MemoryMax=400M
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+
+[Install]
+WantedBy=multi-user.target

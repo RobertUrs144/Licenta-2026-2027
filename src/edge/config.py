@@ -85,6 +85,13 @@ class DetectionConfig:
 
 
 @dataclass(frozen=True, slots=True)
+class ServerConfig:
+    enabled: bool
+    url: str
+    key_file: str
+
+
+@dataclass(frozen=True, slots=True)
 class Config:
     camera: CameraConfig
     log: LogConfig
@@ -95,6 +102,7 @@ class Config:
     pan_tilt: PanTiltConfig
     detection: DetectionConfig
     fall: FallParams
+    server: ServerConfig
 
 
 def _section(cls, name: str, data: dict):
